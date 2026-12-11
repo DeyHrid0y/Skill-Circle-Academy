@@ -17,32 +17,32 @@
      SKILL CIRCLE ACADEMY — PREMIUM DESIGN
   ═══════════════════════════════════════ */
   :root {
-    --bg:            #fff8f2;
-    --surface:       #fffaf6;
-    --surface2:      #fff3e8;
-    --surface3:      #ffe8d0;
-    --border:        rgba(99,102,241,0.09);
-    --border-bright: rgba(99,102,241,0.18);
-    --accent:        #6366f1;
-    --accent2:       #8b5cf6;
-    --accent-glow:   rgba(99,102,241,0.15);
+    --bg:            #f5f6fa;
+    --surface:       #ffffff;
+    --surface2:      #f5f6fa;
+    --surface3:      #eceef5;
+    --border:        #e5e7ef;
+    --border-bright: #d4d8e6;
+    --accent:        #4f46e5;
+    --accent2:       #4f46e5;
+    --accent-glow:   rgba(79,70,229,0.10);
     --cyan:          #06b6d4;
     --gold:          #f59e0b;
     --green:         #10b981;
     --red:           #ef4444;
     --purple:        #8b5cf6;
     --pink:          #ec4899;
-    --text:          #0f1623;
-    --text-muted:    #64748b;
-    --text-dim:      #475569;
+    --text:          #101828;
+    --text-muted:    #667085;
+    --text-dim:      #475467;
     --radius:        16px;
     --radius-sm:     10px;
     --font:          'Plus Jakarta Sans', sans-serif;
     --mono:          'Space Mono', monospace;
     --sidebar-w:     272px;
-    --shadow-sm:     0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow:        0 4px 20px rgba(99,102,241,0.08), 0 1px 4px rgba(0,0,0,0.06);
-    --shadow-lg:     0 20px 60px rgba(99,102,241,0.12), 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-sm:     0 1px 2px rgba(16,24,40,0.06);
+    --shadow:        0 6px 20px rgba(16,24,40,0.07);
+    --shadow-lg:     0 14px 36px rgba(16,24,40,0.12);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -825,10 +825,10 @@
   .home-nav {
     position: sticky; top: 0; z-index: 500;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 6vw; background: rgba(255,248,242,0.88); backdrop-filter: blur(10px);
+    padding: 16px 6vw; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
   }
-  .home-nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
+  .home-nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; white-space: nowrap; }
   .home-nav-brand .mark {
     width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
     background: linear-gradient(160deg, #6366f1, #4f46e5, #0ea5e9); font-size: 17px; flex-shrink: 0;
@@ -839,7 +839,7 @@
   .home-nav-links a:hover { color: var(--accent); }
   .home-nav-cta {
     background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none;
-    padding: 10px 22px; border-radius: 100px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    padding: 10px 20px; border-radius: 100px; font-weight: 700; font-size: 13.5px; cursor: pointer; white-space: nowrap;
     box-shadow: 0 6px 18px rgba(99,102,241,0.3);
   }
 
@@ -1098,18 +1098,89 @@
 
   @media (max-width: 900px) {
     .home-nav-links { display: none; }
-    .home-hero { grid-template-columns: 1fr; padding-top: 12vw; }
-    .home-orbit-wrap { max-width: 280px; order: -1; margin-bottom: 20px; }
+    .home-hero { grid-template-columns: 1fr; padding-top: 7vw; }
+    .home-orbit-wrap { max-width: 220px; order: 2; margin: 8px auto 0; }   /* headline first, the graphic after */
     .home-grid-4, .home-grid-3 { grid-template-columns: repeat(2, 1fr); }
     .home-about-wrap { grid-template-columns: 1fr; }
     .home-cta-band { margin: 8vw 4vw; padding: 48px 6vw; }
   }
   @media (max-width: 560px) {
-    .home-grid-4, .home-grid-3 { grid-template-columns: 1fr; }
+    .home-grid-4, .home-grid-3 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .home-card { padding: 16px 14px; }
+    .home-card .icon-badge { width: 40px; height: 40px; margin-bottom: 10px; font-size: 18px; }
+    .home-card h3 { font-size: 14.5px; }
+    .home-card p { font-size: 12.5px; }
+    .home-course-card { padding: 16px 14px; }
+    .home-course-card h3 { font-size: 15px; }
+    .home-course-card p { font-size: 12.5px; margin-bottom: 12px; }
     .home-hero-ctas { flex-direction: column; }
     .home-hero-ctas button { width: 100%; justify-content: center; }
     .home-stats-row { gap: 22px; }
   }
+
+  /* ═══════════════════════════════════════════════
+     DESIGN REFRESH — clean · neutral · flat
+     (layered on top of the base rules above)
+  ═══════════════════════════════════════════════ */
+  body { background: var(--bg); }
+  .card, .admin-form-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); }
+  .page-title { background: none; -webkit-text-fill-color: var(--text); color: var(--text); font-size: 28px; letter-spacing: -0.7px; }
+  .page-subtitle { font-size: 14.5px; }
+  .card-title { font-size: 15px; }
+  .form-group label { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: #344054; }
+  .form-group input, .form-group select, .form-group textarea { background: #fff; border: 1px solid #d0d5dd; border-radius: 10px; box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(79,70,229,0.12); outline: none; }
+  .btn-action { background: var(--accent); border-radius: 10px; box-shadow: 0 1px 2px rgba(16,24,40,0.12); }
+  .btn-action:hover { background: #4338ca; box-shadow: 0 2px 10px rgba(79,70,229,0.28); }
+  .btn-sm { border-width: 1px; }
+  .table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--border); box-shadow: none; }
+  th { background: #f9fafb; color: #667085; text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; border-bottom: 1px solid #eaecf0; }
+  td { border-bottom: 1px solid #f2f4f7; }
+  .notice-item { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--accent); box-shadow: none; }
+
+  /* sidebar: light, with line icons */
+  .sidebar { background: #fff; border-right: 1px solid var(--border); box-shadow: none; }
+  .sidebar-brand-icon { background: var(--accent); box-shadow: none; }
+  .sidebar-brand-name { color: var(--text); }
+  .sidebar-brand-name span { color: var(--accent); }
+  .nav-section-label { color: #98a2b3; }
+  .nav-section-label.gold { color: #b54708; }
+  .nav-item { color: var(--text-dim); font-weight: 600; gap: 12px; }
+  .nav-item:hover { background: #f2f4f7; color: var(--text); }
+  .nav-item.active { background: var(--accent-glow); color: var(--accent); box-shadow: none; font-weight: 700; }
+  .nav-ico { width: 18px; height: 18px; flex-shrink: 0; }
+  .nav-dot { display: none; }
+  .btn-logout { background: #fff; border: 1px solid var(--border-bright); color: var(--text-dim); }
+  .btn-logout:hover { background: #fef3f2; border-color: #fecdca; color: #b42318; }
+
+  /* phones: every table turns into a list of cards (each cell is labelled with its column) */
+  @media (max-width: 640px) {
+    .table-wrap { background: transparent; border: none; border-radius: 0; overflow: visible; }
+    .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; min-width: 0; }
+    .table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* kept for screen readers */
+    .table-wrap tr { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 4px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+    .table-wrap td { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid #f2f4f7; text-align: right; word-break: break-word; }
+    .table-wrap td:last-child { border-bottom: none; }
+    .table-wrap td::before { content: attr(data-label); flex-shrink: 0; max-width: 45%; text-align: left; font-family: var(--font); font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+    .table-wrap td[data-label=""]::before, .table-wrap td[colspan]::before { content: none; }
+    .table-wrap td[colspan] { display: block; text-align: center; }
+  }
+
+  /* collapsible form card (Add New Student) */
+  .collapse-head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--text); text-align: left; }
+  .collapse-head .collapse-title { display: inline-flex; align-items: center; gap: 10px; }
+  .collapse-head .collapse-title svg { color: var(--accent); }
+  .collapse-head .chev { color: var(--text-muted); transition: transform .2s; }
+  .admin-form-card.collapsible:not(.collapsed) .chev { transform: rotate(180deg); }
+  .admin-form-card.collapsible:not(.collapsed) .collapse-head { margin-bottom: 18px; }
+  .admin-form-card.collapsible.collapsed .collapse-body { display: none; }
+
+  /* phone top bar: light, to match the cards */
+  .mobile-topbar { background: #fff; border-bottom: 1px solid var(--border); box-shadow: none; }
+  .mobile-brand { color: var(--text); }
+  .mobile-brand span { color: var(--accent); }
+  .hamburger { background: #fff; border: 1px solid var(--border-bright); }
+  .hamburger span { background: var(--text); }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1442,36 +1513,36 @@
 
     <div id="menu-user">
       <div class="nav-section-label">Student</div>
-      <div class="nav-item active" id="nav-dash" onclick="switchTab('dash')"><span class="nav-dot"></span>Dashboard</div>
-      <div class="nav-item" id="nav-routine" onclick="switchTab('routine')"><span class="nav-dot"></span>Class Routine</div>
-      <div class="nav-item" id="nav-exams" onclick="switchTab('exams')"><span class="nav-dot"></span>Exam Schedule</div>
-      <div class="nav-item" id="nav-syllabus" onclick="switchTab('syllabus')"><span class="nav-dot"></span>Syllabus Progress</div>
-      <div class="nav-item" id="nav-testresults" onclick="switchTab('testresults')"><span class="nav-dot"></span>Test Results</div>
-      <div class="nav-item" id="nav-leaderboard" onclick="switchTab('leaderboard')"><span class="nav-dot"></span>🏆 Leaderboard</div>
-      <div class="nav-item" id="nav-payment" onclick="switchTab('payment')"><span class="nav-dot"></span>Payment Tracker</div>
-      <div class="nav-item" id="nav-class-dates" onclick="switchTab('class-dates')"><span class="nav-dot"></span>Classes Held Dates</div>
-      <div class="nav-item" id="nav-homework" onclick="switchTab('homework')"><span class="nav-dot"></span>Homework</div>
-      <div class="nav-item" id="nav-notes" onclick="switchTab('notes')"><span class="nav-dot"></span>Class Notes & PDFs</div>
-      <div class="nav-item" id="nav-gpa" onclick="switchTab('gpa')"><span class="nav-dot"></span>GPA Calculator</div>
-      <div class="nav-item" id="nav-profile" onclick="switchTab('profile')"><span class="nav-dot"></span>My Profile</div>
+      <div class="nav-item active" id="nav-dash" onclick="switchTab('dash')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</div>
+      <div class="nav-item" id="nav-routine" onclick="switchTab('routine')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Class Routine</div>
+      <div class="nav-item" id="nav-exams" onclick="switchTab('exams')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/></svg>Exam Schedule</div>
+      <div class="nav-item" id="nav-syllabus" onclick="switchTab('syllabus')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Syllabus Progress</div>
+      <div class="nav-item" id="nav-testresults" onclick="switchTab('testresults')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Test Results</div>
+      <div class="nav-item" id="nav-leaderboard" onclick="switchTab('leaderboard')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Leaderboard</div>
+      <div class="nav-item" id="nav-payment" onclick="switchTab('payment')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg>Payment Tracker</div>
+      <div class="nav-item" id="nav-class-dates" onclick="switchTab('class-dates')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg>Classes Held Dates</div>
+      <div class="nav-item" id="nav-homework" onclick="switchTab('homework')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Homework</div>
+      <div class="nav-item" id="nav-notes" onclick="switchTab('notes')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Class Notes & PDFs</div>
+      <div class="nav-item" id="nav-gpa" onclick="switchTab('gpa')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>GPA Calculator</div>
+      <div class="nav-item" id="nav-profile" onclick="switchTab('profile')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>My Profile</div>
     </div>
 
     <div id="menu-admin" class="hidden">
       <div class="nav-section-label gold">Admin Controls</div>
-      <div class="nav-item" id="nav-admin-users" onclick="switchTab('admin-users')"><span class="nav-dot"></span>Manage Users</div>
-      <div class="nav-item" id="nav-admin-routine" onclick="switchTab('admin-routine')"><span class="nav-dot"></span>Manage Class Routine</div>
-      <div class="nav-item" id="nav-admin-exams" onclick="switchTab('admin-exams')"><span class="nav-dot"></span>Manage Exams</div>
-      <div class="nav-item" id="nav-admin-syllabus" onclick="switchTab('admin-syllabus')"><span class="nav-dot"></span>Manage Syllabus</div>
-      <div class="nav-item" id="nav-admin-testresults" onclick="switchTab('admin-testresults')"><span class="nav-dot"></span>Manage Test Results</div>
-      <div class="nav-item" id="nav-admin-gpa-approvals" onclick="switchTab('admin-gpa-approvals')"><span class="nav-dot"></span>Approve GPA Sheets</div>
-      <div class="nav-item" id="nav-admin-notices" onclick="switchTab('admin-notices')"><span class="nav-dot"></span>🔔 Notices &amp; Branding</div>
-      <div class="nav-item" id="nav-admin-payments" onclick="switchTab('admin-payments')"><span class="nav-dot"></span>Manage Payments</div>
-      <div class="nav-item" id="nav-admin-class-dates" onclick="switchTab('admin-class-dates')"><span class="nav-dot"></span>Manage Class Dates</div>
-      <div class="nav-item" id="nav-admin-homework" onclick="switchTab('admin-homework')"><span class="nav-dot"></span>Manage Homework</div>
-      <div class="nav-item" id="nav-admin-notes" onclick="switchTab('admin-notes')"><span class="nav-dot"></span>📄 Class Notes & PDFs</div>
-      <div class="nav-item" id="nav-admin-passrequests" onclick="switchTab('admin-passrequests')"><span class="nav-dot"></span>🔑 Password Requests</div>
-      <div class="nav-item" id="nav-admin-secretkey" onclick="switchTab('admin-secretkey')"><span class="nav-dot"></span>🛡️ Registration Key</div>
-      <div class="nav-item" id="nav-admin-summary" onclick="switchTab('admin-summary')"><span class="nav-dot"></span>📈 Financial Summary</div>
+      <div class="nav-item" id="nav-admin-users" onclick="switchTab('admin-users')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.8.9 3 2.7 3 5.6"/></svg>Manage Users</div>
+      <div class="nav-item" id="nav-admin-routine" onclick="switchTab('admin-routine')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Manage Class Routine</div>
+      <div class="nav-item" id="nav-admin-exams" onclick="switchTab('admin-exams')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/></svg>Manage Exams</div>
+      <div class="nav-item" id="nav-admin-syllabus" onclick="switchTab('admin-syllabus')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Manage Syllabus</div>
+      <div class="nav-item" id="nav-admin-testresults" onclick="switchTab('admin-testresults')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Manage Test Results</div>
+      <div class="nav-item" id="nav-admin-gpa-approvals" onclick="switchTab('admin-gpa-approvals')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2L12 21l-2.4-1.8-3 .2-.9-2.9-2.4-1.8 1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2z"/><path d="M9 12l2 2 4-4"/></svg>Approve GPA Sheets</div>
+      <div class="nav-item" id="nav-admin-notices" onclick="switchTab('admin-notices')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Notices &amp; Branding</div>
+      <div class="nav-item" id="nav-admin-payments" onclick="switchTab('admin-payments')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg>Manage Payments</div>
+      <div class="nav-item" id="nav-admin-class-dates" onclick="switchTab('admin-class-dates')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg>Manage Class Dates</div>
+      <div class="nav-item" id="nav-admin-homework" onclick="switchTab('admin-homework')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Manage Homework</div>
+      <div class="nav-item" id="nav-admin-notes" onclick="switchTab('admin-notes')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Class Notes & PDFs</div>
+      <div class="nav-item" id="nav-admin-passrequests" onclick="switchTab('admin-passrequests')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3"/></svg>Password Requests</div>
+      <div class="nav-item" id="nav-admin-secretkey" onclick="switchTab('admin-secretkey')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Registration Key</div>
+      <div class="nav-item" id="nav-admin-summary" onclick="switchTab('admin-summary')"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Financial Summary</div>
     </div>
 
     <div class="sidebar-footer" id="sidebar-logout-footer">
@@ -1489,11 +1560,11 @@
       </div>
       <div style="display:grid; grid-template-columns:1fr; gap:20px;">
         <div class="card">
-          <div class="card-title">📁 Recent Notices & Materials</div>
+          <div class="card-title">Recent Notices & Materials</div>
           <div id="file-list-user">Loading materials...</div>
         </div>
         <div class="card">
-          <div class="card-title">🏆 Student Ranking</div>
+          <div class="card-title">Student Ranking</div>
           <div id="dash-ranking-grid" class="rank-grid"><div class="rank-empty">Loading ranking...</div></div>
           <div style="text-align:center; margin-top:16px;">
             <a href="#" onclick="switchTab('leaderboard'); return false;" style="font-size:13px; font-weight:700; color:var(--accent); text-decoration:none;">View full leaderboard →</a>
@@ -1571,7 +1642,7 @@
       </div>
       <div id="student-testresults-overview"></div>
       <div class="card">
-        <div class="card-title">📝 All Test Results</div>
+        <div class="card-title">All Test Results</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Subject</th><th>Test No</th><th>Marks</th><th>%</th><th>Grade</th><th>GPA</th></tr></thead>
@@ -1584,7 +1655,7 @@
     <!-- LEADERBOARD (Student, read-only, ranks everyone) -->
     <section id="tab-leaderboard" class="tab-content hidden">
       <div class="page-header">
-        <div class="page-title">🏆 Leaderboard</div>
+        <div class="page-title">Leaderboard</div>
         <div class="page-subtitle">Ranked by average GPA across all Test Results. Tap a student to see their full result sheet.</div>
       </div>
       <div class="card">
@@ -1767,7 +1838,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title">📜 My Saved GPA Sheets</div>
+        <div class="card-title">My Saved GPA Sheets</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Exam Type</th><th>Subjects</th><th>GPA</th><th>Grade</th><th>Status</th><th></th></tr></thead>
@@ -1824,7 +1895,7 @@
 
       <!-- Change Password Card -->
       <div class="card" style="max-width: 480px; margin-top: 0;">
-        <div class="card-title">🔒 Change Password</div>
+        <div class="card-title">Change Password</div>
         <div class="form-group">
           <label>Current Password</label>
           <input type="password" id="cp-current" placeholder="Enter your current password">
@@ -1863,8 +1934,12 @@
       </div>
 
       <!-- Add New Student Form -->
-      <div class="admin-form-card">
-        <div class="card-title">➕ Add New Student</div>
+      <div class="admin-form-card collapsible collapsed" id="add-student-card">
+        <button type="button" class="collapse-head" id="add-student-toggle" onclick="toggleAddStudentForm()" aria-expanded="false" aria-controls="add-student-body">
+          <span class="collapse-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add New Student</span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapse-body" id="add-student-body">
         <div class="grid-2">
           <div class="form-group"><label>Full Name</label><input type="text" id="new-student-name" placeholder="Enter student's name"></div>
           <div class="form-group">
@@ -1934,12 +2009,13 @@
           <div class="form-group"><label>HSC Result <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="new-student-hsc-result" placeholder="e.g. GPA 5.00"></div>
         </div>
         <button class="btn-action" onclick="adminAddStudent()">➕ Create Account</button>
+              </div>
       </div>
 
       <!-- Search + Student Cards -->
       <div class="card">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
-          <div class="card-title" style="margin-bottom:0;">👥 All Registered Students</div>
+          <div class="card-title" style="margin-bottom:0;">All Registered Students</div>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <input type="text" id="user-search-input" placeholder="🔍 Search by ID or Name..." oninput="filterStudentCards()" style="padding:9px 14px; border:1px solid rgba(0,0,0,0.13); border-radius:var(--radius-sm); background:#f8f9ff; font-family:var(--font); font-size:13px; color:var(--text); outline:none; width:240px; transition:border-color 0.2s;">
             <span id="user-count-badge" style="font-size:12px; color:var(--text-muted); white-space:nowrap; background:#f0f2ff; padding:5px 10px; border-radius:20px;"></span>
@@ -2043,7 +2119,7 @@
       </div>
       <div class="card">
         <div class="card-title" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-          <span>📋 Current Routine Entries <span id="routine-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></span>
+          <span>Current Routine Entries <span id="routine-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></span>
           <button id="routine-save-notify-btn" class="btn-action" style="display:none; padding:8px 16px; font-size:13px;" onclick="sendRoutineUpdateEmail()">📧 Save &amp; Notify Student <span id="routine-pending-count"></span></button>
         </div>
         <div class="table-wrap">
@@ -2080,7 +2156,7 @@
         <button class="btn-action" onclick="uploadExam()">Add Exam</button>
       </div>
       <div class="card">
-        <div class="card-title">📋 <span id="exam-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span> Current Exam Entries</div>
+        <div class="card-title"> <span id="exam-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span> Current Exam Entries</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Date</th><th>Subject</th><th>Topics</th><th>Action</th></tr></thead>
@@ -2089,7 +2165,7 @@
         </div>
       </div>
       <div class="card">
-        <div class="card-title">🗂️ All Students' Exams</div>
+        <div class="card-title">All Students' Exams</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>ID</th><th>Name</th><th>Date</th><th>Subject</th><th>Topics</th></tr></thead>
@@ -2114,7 +2190,7 @@
             </select>
           </div>
         </div>
-        <div class="card-title" style="margin-top:10px;">➕ Add Subject</div>
+        <div class="card-title" style="margin-top:10px;">Add Subject</div>
         <div class="grid-2">
           <div class="form-group"><label>Subject Name</label><input type="text" id="syl-subject-name" placeholder="e.g. Physics"></div>
           <div class="form-group"><label>Total Chapters</label><input type="number" id="syl-total-chapters" min="1" placeholder="e.g. 20"></div>
@@ -2131,7 +2207,7 @@
         <div class="page-subtitle">Enter marks per test — test number, percentage and GPA are calculated automatically</div>
       </div>
       <div class="admin-form-card">
-        <div class="card-title" style="margin-bottom:10px;">✍️ Signature on Result PDF</div>
+        <div class="card-title" style="margin-bottom:10px;">Signature on Result PDF</div>
         <div class="grid-2">
           <div class="form-group" style="grid-column:span 2;">
             <label>Signature Image (upload a file)</label>
@@ -2155,7 +2231,7 @@
             <div id="tr-name-display" style="margin-top:5px; font-size:12px; color:var(--accent); font-weight:600; min-height:16px;"></div>
           </div>
         </div>
-        <div class="card-title" style="margin-top:10px;">➕ Add Test Result</div>
+        <div class="card-title" style="margin-top:10px;">Add Test Result</div>
         <div class="grid-3">
           <div class="form-group"><label>Subject Name</label><input type="text" id="tr-subject" placeholder="e.g. Physics"></div>
           <div class="form-group"><label>Total Marks</label><input type="number" id="tr-total-marks" min="1" placeholder="e.g. 100"></div>
@@ -2166,7 +2242,7 @@
       </div>
       <div id="admin-testresults-overview"></div>
       <div class="card">
-        <div class="card-title">📝 Test Results <span id="tr-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></div>
+        <div class="card-title">Test Results <span id="tr-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Subject</th><th>Test No</th><th>Marks</th><th>%</th><th>Grade</th><th>GPA</th><th>Action</th></tr></thead>
@@ -2175,7 +2251,7 @@
         </div>
       </div>
       <div class="admin-form-card" style="margin-top:20px;">
-        <div class="card-title" style="margin-bottom:6px;">🛠️ Repair Edited Records</div>
+        <div class="card-title" style="margin-bottom:6px;">Repair Edited Records</div>
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">If edited test results (or GPA approvals, homework feedback, syllabus edits) didn't apply and left blank "undefined" rows, run this once. It applies the edits that were lost and removes the broken leftovers.</div>
         <button class="btn-sm" style="background:rgba(245,158,11,0.1); border-color:rgba(245,158,11,0.3); color:var(--gold);" onclick="repairCorruptedRecords()">🛠️ Run Repair</button>
       </div>
@@ -2199,7 +2275,7 @@
         </div>
       </div>
       <div class="card">
-        <div class="card-title">📜 Saved GPA Sheets <span id="gpaappr-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></div>
+        <div class="card-title">Saved GPA Sheets <span id="gpaappr-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Exam Type</th><th>Date</th><th>Subjects</th><th>GPA</th><th>Grade</th><th>Status</th><th>Action</th></tr></thead>
@@ -2209,7 +2285,7 @@
       </div>
       <div class="card" id="admin-gpaappr-detail-wrap" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <div class="card-title" id="admin-gpaappr-detail-title" style="margin-bottom:0;">📋 Result Sheet Detail</div>
+          <div class="card-title" id="admin-gpaappr-detail-title" style="margin-bottom:0;">Result Sheet Detail</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;" id="admin-gpaappr-detail-actions">
             <button class="btn-sm" style="background:rgba(79,142,247,0.1); border-color:rgba(79,142,247,0.3); color:var(--accent);" onclick="editAdminGpaSheet()">✏️ Edit</button>
             <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" onclick="downloadAdminGpaSheet()">📥 Download</button>
@@ -2232,11 +2308,11 @@
     <!-- ADMIN: MANAGE NOTICES -->
     <section id="tab-admin-notices" class="tab-content hidden">
       <div class="page-header">
-        <div class="page-title">🔔 Notices &amp; Branding</div>
+        <div class="page-title">Notices &amp; Branding</div>
         <div class="page-subtitle">Manage the public homepage's notices, instructor profile and the academy logo</div>
       </div>
       <div class="admin-form-card">
-        <div class="card-title" style="margin-bottom:10px;">🖼️ Academy Logo</div>
+        <div class="card-title" style="margin-bottom:10px;">Academy Logo</div>
         <div class="form-group">
           <label>Logo Image (upload a file)</label>
           <input type="file" id="logo-file" accept="image/*">
@@ -2249,7 +2325,7 @@
         <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" onclick="saveAcademyLogo()">💾 Save Logo</button>
       </div>
       <div class="admin-form-card">
-        <div class="card-title" style="margin-bottom:10px;">👨‍🏫 Instructor Profile (shown on the homepage)</div>
+        <div class="card-title" style="margin-bottom:10px;">Instructor Profile (shown on the homepage)</div>
         <div class="grid-2">
           <div class="form-group"><label>Name</label><input type="text" id="ins-name" placeholder="e.g. Hridoy Dey"></div>
           <div class="form-group"><label>Title</label><input type="text" id="ins-role" placeholder="e.g. Founder &amp; Instructor"></div>
@@ -2281,7 +2357,7 @@
         <button class="btn-action" onclick="publishNotice()">📢 Publish Notice</button>
       </div>
       <div class="card">
-        <div class="card-title">📋 Published Notices</div>
+        <div class="card-title">Published Notices</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Title</th><th>Details</th><th>Date</th><th>Action</th></tr></thead>
@@ -2337,7 +2413,7 @@
         <button class="btn-action" onclick="uploadPayment()">Update Payment Info</button>
       </div>
       <div class="card">
-        <div class="card-title">💳 Payment Records <span id="pay-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></div>
+        <div class="card-title">Payment Records <span id="pay-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Year</th><th>Month</th><th>Date</th><th>Amount (৳)</th><th>Status</th><th>Action</th></tr></thead>
@@ -2403,7 +2479,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title">📅 Class Date Records <span id="classdate-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></div>
+        <div class="card-title">Class Date Records <span id="classdate-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Year</th><th>Month</th><th>Dates Conducted</th><th>Count</th><th>Action</th></tr></thead>
@@ -2444,7 +2520,7 @@
       </div>
       <div id="hw-overall-satisfaction"></div>
       <div class="card">
-        <div class="card-title">📚 Assigned Homeworks <span id="hw-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></div>
+        <div class="card-title">Assigned Homeworks <span id="hw-preview-id" style="color:var(--accent); font-family:var(--mono); font-size:12px;"></span></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Course</th><th>Description</th><th>Deadline</th><th>File</th><th>Admin Feedback</th><th>Action</th></tr></thead>
@@ -2457,7 +2533,7 @@
     <!-- ADMIN: CLASS NOTES & PDFs -->
     <section id="tab-admin-notes" class="tab-content hidden">
       <div class="page-header">
-        <div class="page-title">📄 Publish Notes & Drive Links</div>
+        <div class="page-title">Publish Notes & Drive Links</div>
         <div class="page-subtitle">Upload notes or share Google Drive links with students</div>
       </div>
       <div class="admin-form-card">
@@ -2504,7 +2580,7 @@
         <button class="btn-action" onclick="uploadNote()">📤 Publish Note</button>
       </div>
       <div class="card">
-        <div class="card-title">📄 Published Notes</div>
+        <div class="card-title">Published Notes</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Title</th><th>Subject</th><th>Group</th><th>Level</th><th>Path / URL</th><th>Action</th></tr></thead>
@@ -2519,7 +2595,7 @@
     <!-- ADMIN: PASSWORD REQUESTS -->
     <section id="tab-admin-passrequests" class="tab-content hidden">
       <div class="page-header">
-        <div class="page-title">🔑 Password Reset Requests</div>
+        <div class="page-title">Password Reset Requests</div>
         <div class="page-subtitle">Review and approve student password change requests</div>
       </div>
       <div class="card">
@@ -2537,7 +2613,7 @@
     <!-- ADMIN: SECRET REGISTRATION KEY -->
     <section id="tab-admin-secretkey" class="tab-content hidden">
       <div class="page-header">
-        <div class="page-title">🛡️ Registration Secret Key</div>
+        <div class="page-title">Registration Secret Key</div>
         <div class="page-subtitle">Set the secret key that students must enter when creating an account</div>
       </div>
       <div class="admin-form-card" style="max-width:500px;">
@@ -2556,7 +2632,7 @@
 
       <!-- Approved Student IDs Panel -->
       <div class="admin-form-card" style="max-width:560px;">
-        <div class="card-title" style="margin-bottom:6px;">📋 Approved Student IDs for Registration</div>
+        <div class="card-title" style="margin-bottom:6px;">Approved Student IDs for Registration</div>
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:18px;">Only IDs in this list can be used to create a new account. Students pick from this list at signup.</div>
         <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:14px;">
           <div class="form-group" style="margin-bottom:0; flex:1; min-width:140px;">
@@ -2572,7 +2648,7 @@
     <!-- ADMIN: FINANCIAL SUMMARY -->
     <section id="tab-admin-summary" class="tab-content hidden">
       <div class="page-header">
-        <div class="page-title">📈 Financial Summary</div>
+        <div class="page-title">Financial Summary</div>
         <div class="page-subtitle">Overall income vs expenses across all years, months, and sources</div>
       </div>
 
@@ -2645,7 +2721,7 @@
 
       <!-- Income by source breakdown -->
       <div class="card">
-        <div class="card-title">💵 Income Breakdown — By Source (Student)</div>
+        <div class="card-title">Income Breakdown — By Source (Student)</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Student ID</th><th>Name</th><th>Paid</th><th>Due</th><th>Pending</th><th>Total Paid (৳)</th></tr></thead>
@@ -2656,7 +2732,7 @@
 
       <!-- Expense by category breakdown -->
       <div class="card">
-        <div class="card-title">💸 Expense Breakdown — By Category</div>
+        <div class="card-title">Expense Breakdown — By Category</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Category</th><th>Entries</th><th>Total Amount (৳)</th><th>% of Total</th></tr></thead>
@@ -3989,7 +4065,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const overallColor = overallCompleted >= overallTotal && overallTotal > 0 ? 'var(--green)' : 'var(--accent)';
     const overallCard = `
       <div class="card" style="background:linear-gradient(135deg,rgba(79,142,247,0.08),rgba(139,92,246,0.05)); border:1.5px solid rgba(79,142,247,0.2);">
-        <div class="card-title" style="margin-bottom:2px;">📈 Overall Progress (All Subjects)</div>
+        <div class="card-title" style="margin-bottom:2px;">Overall Progress (All Subjects)</div>
         <div style="font-size:12px; color:var(--text-muted); font-weight:600; margin-top:4px;">${overallCompleted} / ${overallTotal} chapters completed across ${Object.keys(subjects).length} subject(s)</div>
         ${syllabusProgressBar(overallCompleted, overallTotal, overallColor)}
       </div>`;
@@ -4005,7 +4081,7 @@ window.addEventListener('DOMContentLoaded', function() {
       return `
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div class="card-title" style="margin-bottom:0;">📘 ${escapeHtml(subj.name)}</div>
+            <div class="card-title" style="margin-bottom:0;">${escapeHtml(subj.name)}</div>
             <div style="font-size:12px; color:var(--text-muted); font-weight:600;">${completed} / ${total} chapters</div>
           </div>
           ${syllabusProgressBar(completed, total, color)}
@@ -4053,7 +4129,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const overallColor = overallCompleted >= overallTotal && overallTotal > 0 ? 'var(--green)' : 'var(--accent)';
     const overallCard = `
       <div class="card" style="background:linear-gradient(135deg,rgba(79,142,247,0.08),rgba(139,92,246,0.05)); border:1.5px solid rgba(79,142,247,0.2);">
-        <div class="card-title" style="margin-bottom:2px;">📈 Overall Progress (All Subjects)</div>
+        <div class="card-title" style="margin-bottom:2px;">Overall Progress (All Subjects)</div>
         <div style="font-size:12px; color:var(--text-muted); font-weight:600; margin-top:4px;">${overallCompleted} / ${overallTotal} chapters completed across ${Object.keys(subjects).length} subject(s)</div>
         ${syllabusProgressBar(overallCompleted, overallTotal, overallColor)}
       </div>`;
@@ -4073,7 +4149,7 @@ window.addEventListener('DOMContentLoaded', function() {
       return `
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div class="card-title" style="margin-bottom:0;">📘 ${escapeHtml(subj.name)}</div>
+            <div class="card-title" style="margin-bottom:0;">${escapeHtml(subj.name)}</div>
             <div style="display:flex; gap:6px;">
               <button class="btn-sm syl-edit-btn" style="background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.3);color:var(--accent);" data-sid="${escapeHtml(sId)}" data-key="${escapeHtml(key)}" data-name="${escapeHtml(subj.name)}" data-total="${total}">✏️ Edit</button>
               <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" onclick="deleteSyllabusSubject('${sId}','${key}')">🗑️ Delete</button>
@@ -7251,6 +7327,18 @@ window.addEventListener('DOMContentLoaded', function() {
     };
   }
 
+  window.setAddStudentFormOpen = (open) => {
+    const card = document.getElementById('add-student-card');
+    if(!card) return;
+    card.classList.toggle('collapsed', !open);
+    const btn = document.getElementById('add-student-toggle');
+    if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  window.toggleAddStudentForm = () => {
+    const card = document.getElementById('add-student-card');
+    window.setAddStudentFormOpen(card.classList.contains('collapsed'));
+  };
+
   window.adminAddStudent = async () => {
     const name   = document.getElementById('new-student-name').value.trim();
     const id     = document.getElementById('new-student-id').value.trim();
@@ -7301,6 +7389,7 @@ window.addEventListener('DOMContentLoaded', function() {
     invalidateUsersCache();
 
     alert(`✅ Account created for ${name} (ID: ${id})!`);
+    window.setAddStudentFormOpen(false);   // tuck the form away again so the student list is in view
     document.getElementById('new-student-name').value = '';
     document.getElementById('new-student-id').value = '';
     document.getElementById('new-student-phone').value = '';
@@ -7827,6 +7916,28 @@ window.addEventListener('DOMContentLoaded', function() {
       }).join('');
     }
   };
+
+  // ── Phone layout: each table cell carries its column header as data-label (read by the CSS above).
+  //    Rows are rendered dynamically, so a MutationObserver keeps the labels up to date. ──
+  function labelTableCells(table) {
+    const heads = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    if(!heads.length) return;
+    table.querySelectorAll('tbody tr').forEach(tr => {
+      [...tr.children].forEach((td, i) => {
+        if(td.tagName !== 'TD' || td.colSpan > 1) return;
+        const label = heads[i] || '';
+        if(td.getAttribute('data-label') !== label) td.setAttribute('data-label', label);
+      });
+    });
+  }
+  let tableLabelQueued = false;
+  function queueTableLabels() {
+    if(tableLabelQueued) return;
+    tableLabelQueued = true;
+    requestAnimationFrame(() => { tableLabelQueued = false; document.querySelectorAll('.table-wrap table').forEach(labelTableCells); });
+  }
+  new MutationObserver(queueTableLabels).observe(document.body, { childList: true, subtree: true });
+  queueTableLabels();
 
   // ── Restore last tab — ALL functions now defined above ──
   consumePendingRestore();
