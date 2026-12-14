@@ -4876,7 +4876,7 @@ window.addEventListener('DOMContentLoaded', function() {
         const showInitials = () => { photo.querySelectorAll('img').forEach(im => im.remove()); photo.appendChild(document.createTextNode(initials)); };
         if(r.profilePic) {
           const img = document.createElement('img');
-          img.alt = r.name; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+          img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';   // the name is printed right below, so no alt text flashes while the photo loads
           img.addEventListener('error', showInitials);
           img.src = r.profilePic;
           photo.appendChild(img);
@@ -6978,6 +6978,8 @@ window.addEventListener('DOMContentLoaded', function() {
       const isFormer = (u.status || 'Present') === 'Former';
       const initials = u.name ? u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() : '??';
       const color = isFormer ? 'linear-gradient(135deg,#94a3b8,#64748b)' : avatarColors[i % avatarColors.length];
+      // profile picture (Drive link or uploaded image); anything else falls back to the initials
+      const pic = (typeof u.profilePic === 'string' && /^(https?:\/\/|data:image\/)/i.test(u.profilePic)) ? u.profilePic : '';
       const statusDot = isFormer
         ? `<div style="position:absolute; top:10px; right:10px; width:8px; height:8px; border-radius:50%; background:var(--gold);"></div>`
         : `<div style="position:absolute; top:10px; right:10px; width:8px; height:8px; border-radius:50%; background:var(--green);"></div>`;
@@ -6985,17 +6987,23 @@ window.addEventListener('DOMContentLoaded', function() {
         ? `<div style="margin-top:5px; font-size:10px; font-weight:700; color:var(--gold); background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:12px; padding:2px 8px; display:inline-block;">🎓 Former</div>`
         : `<div style="margin-top:5px; font-size:10px; font-weight:700; color:var(--green); background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); border-radius:12px; padding:2px 8px; display:inline-block;">✅ Present</div>`;
       return `
-        <div onclick="openStudentProfile('${id}')" style="background:#fff; border:1.5px solid ${isFormer ? 'rgba(245,158,11,0.2)' : 'var(--border)'}; border-radius:var(--radius); padding:20px 16px; text-align:center; cursor:pointer; transition:all 0.18s; position:relative; opacity:${isFormer ? '0.82' : '1'};" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(79,142,247,0.12)'" onmouseout="this.style.borderColor='${isFormer ? 'rgba(245,158,11,0.2)' : 'var(--border)'}';this.style.transform='';this.style.boxShadow=''">
+        <div data-uid="${escapeHtml(id)}" style="background:#fff; border:1.5px solid ${isFormer ? 'rgba(245,158,11,0.2)' : 'var(--border)'}; border-radius:var(--radius); padding:20px 16px; text-align:center; cursor:pointer; transition:all 0.18s; position:relative; opacity:${isFormer ? '0.82' : '1'};" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(79,142,247,0.12)'" onmouseout="this.style.borderColor='${isFormer ? 'rgba(245,158,11,0.2)' : 'var(--border)'}';this.style.transform='';this.style.boxShadow=''">
           ${statusDot}
-          <div style="width:56px; height:56px; border-radius:50%; background:${color}; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#fff; margin:0 auto 12px;">${initials}</div>
-          <div style="font-weight:700; font-size:14px; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.name}</div>
-          <div style="font-family:var(--mono); font-size:12px; color:var(--accent); margin-bottom:6px;">#${id}</div>
+          <div class="sc-avatar" data-initials="${escapeHtml(initials)}" style="width:72px; height:72px; border-radius:50%; background:${color}; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; color:#fff; margin:0 auto 12px; overflow:hidden;">${pic ? `<img src="${escapeHtml(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%; height:100%; object-fit:cover; object-position:center 20%; display:block;">` : escapeHtml(initials)}</div>
+          <div style="font-weight:700; font-size:14px; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.name)}</div>
+          <div style="font-family:var(--mono); font-size:12px; color:var(--accent); margin-bottom:6px;">#${escapeHtml(id)}</div>
           ${statusBadge}
-          ${u.level ? `<div style="margin-top:4px; font-size:10px; font-weight:700; color:var(--purple); background:rgba(167,139,250,0.1); border:1px solid rgba(167,139,250,0.2); border-radius:12px; padding:2px 8px; display:inline-block;">${u.level}</div>` : ''}
-          ${u.group ? `<div style="margin-top:4px; font-size:10px; font-weight:600; color:var(--accent); background:rgba(99,102,241,0.07); border:1px solid rgba(99,102,241,0.18); border-radius:12px; padding:2px 8px; display:inline-block;">${u.group}</div>` : ''}
+          ${u.level ? `<div style="margin-top:4px; font-size:10px; font-weight:700; color:var(--purple); background:rgba(167,139,250,0.1); border:1px solid rgba(167,139,250,0.2); border-radius:12px; padding:2px 8px; display:inline-block;">${escapeHtml(u.level)}</div>` : ''}
+          ${u.group ? `<div style="margin-top:4px; font-size:10px; font-weight:600; color:var(--accent); background:rgba(99,102,241,0.07); border:1px solid rgba(99,102,241,0.18); border-radius:12px; padding:2px 8px; display:inline-block;">${escapeHtml(u.group)}</div>` : ''}
         </div>
       `;
     }).join('');
+
+    grid.querySelectorAll('[data-uid]').forEach(el => el.addEventListener('click', () => openStudentProfile(el.dataset.uid)));
+    // a photo that cannot be loaded (e.g. the Drive file is not shared) falls back to the initials
+    grid.querySelectorAll('.sc-avatar img').forEach(img => img.addEventListener('error', () => {
+      const box = img.parentElement; img.remove(); box.textContent = box.dataset.initials || '';
+    }));
   }
 
   window.filterStudentCards = () => {
