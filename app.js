@@ -1012,6 +1012,16 @@ window.addEventListener('DOMContentLoaded', function() {
       }
 
       const userData = snapshot.val() || {};
+      // Older accounts have no authUid on their profile yet: link it now (rules allow this
+      // only for the account whose sign-in email matches the profile email).
+      if(!userData.authUid) {
+        try {
+          await update(ref(db), { [`/users/${id}/authUid`]: credential.user.uid });
+          userData.authUid = credential.user.uid;
+          await set(ref(db, `loginMap/${id}`), { email, authUid: credential.user.uid });
+          await set(ref(db, `publicProfiles/${id}`), { name: userData.name || id, profilePic: userData.profilePic || '', authUid: credential.user.uid });
+        } catch(e) { console.warn('authUid link failed:', e); }
+      }
       // Make sure the directory cannot point one ID at a different Auth account.
       if(userData.authUid && credential.user.uid !== userData.authUid) {
         await auth.signOut();
