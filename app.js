@@ -534,6 +534,7 @@ window.addEventListener('DOMContentLoaded', function() {
     document.getElementById('login-page').style.display = 'none';
     document.getElementById('portal-page').style.display = 'block';
     if(currentSession.role === 'admin') {
+      window.adminBackfillSecurity().then(() => window.refreshPublicStats());
       document.getElementById('menu-admin').classList.remove('hidden');
       document.getElementById('menu-user').classList.add('hidden');
       document.getElementById('sidebar-logout-footer').style.display = '';
@@ -590,20 +591,12 @@ window.addEventListener('DOMContentLoaded', function() {
   // ── Public homepage: real stats (no fabricated numbers) ──
   window.loadHomeStats = async () => {
     try {
-      const [usersSnap, resultsSnap] = await Promise.all([
-        get(child(ref(db), 'users')),
-        get(child(ref(db), 'testResults'))
-      ]);
-      let studentCount = 0;
-      if(usersSnap.exists()) {
-        const users = usersSnap.val();
-        studentCount = Object.values(users).filter(u => u.role !== 'admin').length;
-      }
-      let testCount = 0;
-      if(resultsSnap.exists()) {
-        const allResults = resultsSnap.val();
-        Object.values(allResults).forEach(entriesObj => { testCount += Object.keys(entriesObj).length; });
-      }
+      // Public stats doc (written by the admin, see refreshPublicStats) - no private collection is read here.
+      const statsSnap = await get(child(ref(db), 'siteContent/stats'));
+      if(!statsSnap.exists()) return;
+      const st = statsSnap.val() || {};
+      const studentCount = st.students || 0;
+      const testCount = st.tests || 0;
       // Fill in order: [students, courses(fixed), tests] — appears in both the hero row and the about-section row
       const heroNums = document.querySelectorAll('#home-stats-row .home-stat-num');
       if(heroNums[0]) heroNums[0].innerText = studentCount;
@@ -613,6 +606,81 @@ window.addEventListener('DOMContentLoaded', function() {
       if(aboutNums[2]) aboutNums[2].innerText = testCount;
     } catch(e) { console.warn('loadHomeStats failed:', e); }
   };
+
+  // ── Admin only: keeps the public homepage numbers (siteContent/stats) up to date ──
+  let _statsRefreshed = false;
+  window.refreshPublicStats = async () => {
+    if(_statsRefreshed) return;
+    _statsRefreshed = true;
+    try {
+      const [usersSnap, resultsSnap] = await Promise.all([
+        get(child(ref(db), 'users')),
+        get(child(ref(db), 'testResults'))
+      ]);
+      const users = usersSnap.exists() ? usersSnap.val() : {};
+      const students = Object.values(users).filter(u => u.role !== 'admin').length;
+      let tests = 0;
+      if(resultsSnap.exists()) Object.values(resultsSnap.val()).forEach(e => { tests += Object.keys(e).length; });
+      await set(ref(db, 'siteContent/stats'), { students, tests });
+    } catch(e) { _statsRefreshed = false; console.warn('refreshPublicStats failed:', e); }
+  };
+
+  // ── Admin only, runs once: builds the small public lookup docs the secured rules rely on ──
+  //   loginMap/{id}       student ID -> login email (needed before login)
+  //   publicProfiles/{id} name + photo (for the dashboard ranking cards)
+  //   idCounters/{20YY}   last serial used per batch (for signup ID generation)
+  window.adminBackfillSecurity = async (force) => {
+    if(!force && localStorage.getItem('scSecBackfillDone') === '1') return;
+    try {
+      const users = await fetchUsersData(true);
+      const [mapSnap, profSnap] = await Promise.all([
+        get(child(ref(db), 'loginMap')), get(child(ref(db), 'publicProfiles'))
+      ]);
+      const maps = mapSnap.exists() ? mapSnap.val() : {};
+      const profs = profSnap.exists() ? profSnap.val() : {};
+      const counters = {};
+      const noAuthUid = [];
+      for(const id of Object.keys(users)) {
+        const u = users[id] || {};
+        if(u.email && u.authUid && !maps[id]) await set(ref(db, `loginMap/${id}`), { email: u.email, authUid: u.authUid });
+        if(!u.authUid) noAuthUid.push(id);
+        if(u.role !== 'admin' && (!profs[id] || profs[id].name !== u.name || (profs[id].profilePic || '') !== (u.profilePic || ''))) {
+          await set(ref(db, `publicProfiles/${id}`), { name: u.name || id, profilePic: u.profilePic || '', authUid: u.authUid || '' });
+        }
+        if(/^\d{6}$/.test(id)) {
+          const p = id.slice(0, 4), n = parseInt(id.slice(4), 10);
+          if(!counters[p] || n > counters[p]) counters[p] = n;
+        }
+      }
+      for(const p of Object.keys(counters)) await bumpIdCounter(p + String(counters[p]).padStart(2, '0'));
+      localStorage.setItem('scSecBackfillDone', '1');
+      console.log('Security backfill done. Users with no authUid (need a password reset/re-link):', noAuthUid);
+    } catch(e) { console.warn('adminBackfillSecurity failed:', e); }
+  };
+
+  // Raises idCounters/{20YY} to at least this ID's serial (admin-created IDs keep the counter in sync)
+  async function bumpIdCounter(id) {
+    if(!/^\d{6}$/.test(id)) return;
+    const prefix = id.slice(0, 4), serial = parseInt(id.slice(4), 10);
+    const cRef = _db.collection('idCounters').doc(prefix);
+    await _db.runTransaction(async tx => {
+      const snap = await tx.get(cRef);
+      const cur = snap.exists ? (snap.data().n || 0) : 0;
+      if(serial > cur) tx.set(cRef, { n: serial });
+    });
+  }
+
+  // Signup: reserves the next free serial for a batch (runs after the Auth account exists)
+  async function claimNextStudentId(prefix) {
+    const cRef = _db.collection('idCounters').doc(prefix);
+    return _db.runTransaction(async tx => {
+      const snap = await tx.get(cRef);
+      const next = (snap.exists ? (snap.data().n || 0) : 0) + 1;
+      if(next > 99) throw new Error(`Batch ${prefix} is full (99 students max).`);
+      tx.set(cRef, { n: next });
+      return prefix + String(next).padStart(2, '0');
+    });
+  }
 
   // ── Instructor profile card (homepage). The photo comes from a Google Drive link. ──
   const INSTRUCTOR_DEFAULTS = {
@@ -790,10 +858,6 @@ window.addEventListener('DOMContentLoaded', function() {
     try {
       const mapSnap = await get(child(ref(db), `loginMap/${id}`));
       if(mapSnap.exists()) email = (mapSnap.val() || {}).email || null;
-      if(!email) {   // accounts created before the login directory existed
-        const userSnap = await get(child(ref(db), `users/${id}`));
-        if(userSnap.exists()) email = (userSnap.val() || {}).email || null;
-      }
     } catch(err) {
       console.error('Reset: account lookup failed:', err);
       return show(false, "❌ Couldn't look up your account right now. Please try again, or contact the academy on WhatsApp.");
@@ -817,7 +881,7 @@ window.addEventListener('DOMContentLoaded', function() {
   window.handleSignUp = async () => {
     try {
       const name   = document.getElementById('signup-name').value.trim();
-      const id     = document.getElementById('signup-id').value.trim();
+      let id       = document.getElementById('signup-id').value.trim();   // preview only; the final ID is reserved after the Auth account exists
       const phone  = document.getElementById('signup-phone').value.trim();
       const email  = document.getElementById('signup-email').value.trim();
       const pass   = document.getElementById('signup-pass').value.trim();
@@ -831,16 +895,7 @@ window.addEventListener('DOMContentLoaded', function() {
       if(!group) return alert("Please select your student group!");
       if(pass.length < 6) return alert("Password must be at least 6 characters!");
 
-      const keySnap = await get(child(ref(db), 'config/registrationKey'));
-      if(!keySnap.exists()) return alert("❌ Registration is currently disabled. Please contact the admin.");
-      if(secret !== keySnap.val()) return alert("❌ Invalid Secret Key! Please get the correct key from your admin.");
-
-      const existing = await get(child(ref(db), `users/${id}`));
-      if(existing.exists()) {
-        invalidateUsersCache();
-        alert("This ID is already registered. Please use another ID.");
-        return generateSignupId();
-      }
+      // The Secret Key is no longer read by the browser; Firestore rules compare it on the server.
 
       // Create the real Firebase Authentication account FIRST.
       // This guarantees request.auth exists before we write the Firestore user document.
@@ -856,21 +911,24 @@ window.addEventListener('DOMContentLoaded', function() {
 
       const hashedPass = await sha256Hex(pass);
       try {
+        id = await claimNextStudentId(id.slice(0, 4));   // final, collision-free ID
         await set(ref(db, `users/${id}`), {
-          name, email, phone, pass: hashedPass, role: 'user', level, group, authUid: credential.user.uid
+          name, email, phone, pass: hashedPass, role: 'user', level, group, authUid: credential.user.uid, regKey: secret
         });
         // Public login directory contains ONLY the student ID -> Auth email mapping.
         // Passwords are never stored here.
         await set(ref(db, `loginMap/${id}`), { email, authUid: credential.user.uid });
+        await set(ref(db, `publicProfiles/${id}`), { name, profilePic: '', authUid: credential.user.uid });
       } catch(e) {
         // Roll back the Auth account if the Firestore write fails.
         try { await credential.user.delete(); } catch(_) {}
+        if(e && e.code === 'permission-denied') return alert("❌ Invalid Secret Key (or registration is disabled). Please get the correct key from your admin.");
         throw e;
       }
 
       invalidateUsersCache();
       await auth.signOut();
-      alert("✅ Account created successfully!");
+      alert(`✅ Account created successfully!\n\nYour Student ID is: ${id}\nPlease note it down - you need it to log in.`);
       window.toggleAuth('login');
       document.getElementById('login-id').value = id;
     } catch(fatalErr) {
@@ -899,7 +957,9 @@ window.addEventListener('DOMContentLoaded', function() {
         loginInfo = mapSnap.val() || {};
       } else {
         // One-time migration path for legacy users.
-        const legacySnap = await get(child(ref(db), `users/${id}`));
+        let legacySnap;
+        try { legacySnap = await get(child(ref(db), `users/${id}`)); }
+        catch(_) { legacySnap = { exists: () => false }; }   // blocked by rules = not migrated
         if(!legacySnap.exists()) {
           if(rl.data && rl.key) loginRateLimitFail(rl.key, rl.data);
           return alert('Wrong ID or Password!');
@@ -940,7 +1000,8 @@ window.addEventListener('DOMContentLoaded', function() {
       // If this was an old account, create its ID -> email mapping now.
       // The write is authenticated because Firebase Auth has just succeeded.
       if(!mapSnap.exists()) {
-        await set(ref(db, `loginMap/${id}`), { email, authUid: credential.user.uid });
+        try { await set(ref(db, `loginMap/${id}`), { email, authUid: credential.user.uid }); }
+        catch(e) { console.warn('loginMap bootstrap skipped:', e); }
       }
 
       // Only after Auth succeeds do we read the protected user profile.
@@ -966,6 +1027,7 @@ window.addEventListener('DOMContentLoaded', function() {
       document.getElementById('portal-page').style.display = 'block';
 
       if(currentSession.role === 'admin' || id === 'admin') {
+        window.adminBackfillSecurity().then(() => window.refreshPublicStats());
         document.getElementById('menu-admin').classList.remove('hidden');
         document.getElementById('menu-user').classList.add('hidden');
         document.getElementById('sidebar-logout-footer').style.display = '';
@@ -1942,7 +2004,7 @@ window.addEventListener('DOMContentLoaded', function() {
       const shown = [...top, ...last];
 
       const profiles = await Promise.all(shown.map(r =>
-        get(child(ref(db), `users/${r.studentId}`)).then(x => (x.exists() ? x.val() : {})).catch(() => ({}))
+        get(child(ref(db), `publicProfiles/${r.studentId}`)).then(x => (x.exists() ? x.val() : {})).catch(() => ({}))
       ));
       shown.forEach((r, i) => { r.name = profiles[i].name || r.studentId; r.profilePic = profiles[i].profilePic || ''; });
       window._leaderboardCache = shown;   // lets the results popup show the student's name
@@ -3989,6 +4051,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
     try {
       await update(ref(db), updates);
+      await update(ref(db), { [`/publicProfiles/${editingId}/name`]: newName });
       if(editingId === currentSession.id) {
         currentSession.name = newName;
         currentSession.email = newEmail;
@@ -4354,6 +4417,7 @@ window.addEventListener('DOMContentLoaded', function() {
     }
 
     await update(ref(db), { [`/users/${userId}/profilePic`]: picUrl });
+    await update(ref(db), { [`/publicProfiles/${userId}/profilePic`]: picUrl });
     invalidateUsersCache();
     if(allUsersCache[userId]) allUsersCache[userId].profilePic = picUrl;
 
@@ -4367,6 +4431,8 @@ window.addEventListener('DOMContentLoaded', function() {
   window.adminDeleteUser = async (userId) => {
     if(!confirm(`Delete student "${userId}"? This cannot be undone.`)) return;
     await remove(ref(db, `users/${userId}`));
+    await remove(ref(db, `publicProfiles/${userId}`));
+    await remove(ref(db, `loginMap/${userId}`));
     invalidateUsersCache();
     closeStudentProfileModal();
     delete allUsersCache[userId];
@@ -4385,14 +4451,22 @@ window.addEventListener('DOMContentLoaded', function() {
     const idField = document.getElementById(idElId);
     idField.value = 'Generating...';
     const prefix = '20' + batch;
-    const users = await fetchUsersData();
     let maxSerial = 0;
-    Object.keys(users).forEach(uid => {
-      if(uid.startsWith(prefix) && uid.length === 6) {
-        const serial = parseInt(uid.slice(4), 10);
-        if(!isNaN(serial) && serial > maxSerial) maxSerial = serial;
-      }
-    });
+    if(idElId === 'signup-id') {
+      // signed-out visitors: read the public per-batch counter (users cannot be listed before login)
+      try {
+        const c = await get(child(ref(db), `idCounters/${prefix}`));
+        if(c.exists()) maxSerial = (c.val() || {}).n || 0;
+      } catch(e) { console.warn('idCounters read failed:', e); }
+    } else {
+      const users = await fetchUsersData();
+      Object.keys(users).forEach(uid => {
+        if(uid.startsWith(prefix) && uid.length === 6) {
+          const serial = parseInt(uid.slice(4), 10);
+          if(!isNaN(serial) && serial > maxSerial) maxSerial = serial;
+        }
+      });
+    }
     const nextSerial = maxSerial + 1;
     if(nextSerial > 99) {
       idField.value = '';
@@ -4478,6 +4552,8 @@ window.addEventListener('DOMContentLoaded', function() {
       await set(ref(db, 'users/' + id), { name, email, phone, pass: hashedPass, role, status, level, group, institution, sscResult, hscResult, monthlyFee, authUid: acct.uid });
       // Public login directory: student ID -> Auth email (never a password)
       await set(ref(db, `loginMap/${id}`), { email, authUid: acct.uid });
+      await set(ref(db, `publicProfiles/${id}`), { name, profilePic: '', authUid: acct.uid });
+      await bumpIdCounter(id);
       await acct.finish(true);
     } catch(e) {
       await acct.finish(false);   // don't leave an orphaned Auth account behind
