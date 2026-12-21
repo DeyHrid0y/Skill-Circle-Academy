@@ -1,3 +1,4 @@
+
   /* ═══════════════════════════════════════
      SKILL CIRCLE ACADEMY — PREMIUM DESIGN
   ═══════════════════════════════════════ */
@@ -819,6 +820,7 @@
     background: linear-gradient(160deg, #6366f1, #4f46e5, #0ea5e9); font-size: 17px; flex-shrink: 0;
   }
   .home-nav-brand span.hi { color: var(--accent); }
+  .home-nav-brand .mark:empty { display: none; }   /* no logo uploaded yet -> just the name */
   .home-nav-links { display: flex; align-items: center; gap: 28px; }
   .home-nav-links a { color: var(--text-dim); text-decoration: none; font-weight: 600; font-size: 14px; }
   .home-nav-links a:hover { color: var(--accent); }
