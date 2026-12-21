@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="YMhq2mSMDL9qgfItYHZ4F7H87Y6Uv4H-ESt94cEEij8" />
-<link href="style.css" rel="stylesheet"/>
 <title>Skill Circle Academy — Student & Admin Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -13,7 +12,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-
+<link rel="stylesheet" href="css/style.css?v=e4688cce">
+<link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
@@ -35,7 +35,7 @@
 <div id="home-page">
   <nav class="home-nav">
     <div class="home-nav-brand">
-      <div class="mark academy-logo-icon">🎓</div>
+      <div class="mark academy-logo-icon"></div>
       Skill Circle <span class="hi">Academy</span>
     </div>
     <div class="home-nav-links">
@@ -66,11 +66,12 @@
     <div class="home-orbit-wrap">
       <div class="home-orbit-ring"></div>
       <div class="home-orbit-ring inner"></div>
-      <div class="home-orbit-core academy-logo-icon">🎓</div>
+      <div class="home-orbit-core academy-logo-icon"></div>
       <div class="home-orbit-node n1" title="Physics">⚡</div>
       <div class="home-orbit-node n2" title="Chemistry">⚗️</div>
       <div class="home-orbit-node n3" title="Higher Math">📐</div>
       <div class="home-orbit-node n4" title="ICT">💻</div>
+      <div class="home-orbit-node n4" title="English">📚</div>
     </div>
   </section>
 
@@ -110,7 +111,7 @@
     <div class="home-section-head">
       <div class="home-eyebrow">Courses</div>
       <h2>Subjects We Teach</h2>
-      <p>Focused coaching across SSC and HSC science subjects.</p>
+      <p>Focused coaching across SSC and HSC Compulsory/science subjects.</p>
     </div>
     <div class="home-grid-3">
       <div class="home-course-card">
@@ -149,6 +150,13 @@
         <p>Practical, exam-focused Information & Communication Technology.</p>
         <a class="home-course-link" href="#" onclick="showLoginFromHome(); return false;">Join this course →</a>
       </div>
+      <div class="home-course-card">
+        <span class="home-couse-tag" style="background:rgba(99,102,241,0.12); color:var(--accent);">SSC &amp; HSC</span>
+        <h3>📚 English</h3>
+        <p>Comprehensive English learning focused on grammar, vocabulary, reading, writing, and exam preparation.</p>
+        <a class="home-course-link" href="#" onclick="showLoginFromHome(); return false;">Join this course →</a>
+      
+      </div>
     </div>
   </section>
 
@@ -177,14 +185,7 @@
           <div class="home-about-stat"><div class="num">—</div><div class="lbl">Tests Held</div></div>
         </div>
       </div>
-      <div class="home-dash-preview">
-        <div style="font-weight:800; font-size:13px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:10px;">📱 Student Dashboard Preview</div>
-        <div class="home-dash-row"><div class="ic" style="background:var(--accent-glow); color:var(--accent);">📅</div> Upcoming Class</div>
-        <div class="home-dash-row"><div class="ic" style="background:rgba(245,158,11,0.12); color:var(--gold);">📝</div> Next Exam</div>
-        <div class="home-dash-row"><div class="ic" style="background:rgba(16,185,129,0.12); color:var(--green);">📊</div> Test Results &amp; GPA</div>
-        <div class="home-dash-row"><div class="ic" style="background:rgba(139,92,246,0.12); color:var(--purple);">📚</div> Syllabus Progress</div>
-        <div class="home-dash-row"><div class="ic" style="background:rgba(6,182,212,0.12); color:var(--cyan);">💰</div> Payment Status</div>
-      </div>
+      
     </div>
   </section>
 
@@ -201,7 +202,7 @@
         <div class="home-instructor-name" id="home-ins-name">Hridoy Dey</div>
         <div class="home-instructor-role" id="home-ins-role">Founder &amp; Instructor</div>
         <div class="home-instructor-academy" id="home-ins-academy">Skill Circle Academy</div>
-        <div class="home-instructor-subjects" id="home-ins-subjects">Physics · Chemistry · Mathematics · ICT</div>
+        <div class="home-instructor-subjects" id="home-ins-subjects">Physics · Chemistry · Mathematics · ICT · English</div>
       </div>
     </div>
   </section>
@@ -1739,9 +1740,7 @@
   </div>
 </div>
 
-<script>
-
-</script>
+<script src="js/app.js?v=b9d7c20e"></script>
 <!-- QUICK SELECT MODAL (Level / Group / Status) -->
 <div id="quick-select-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); z-index:3500; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closeQuickSelectModal()">
   <div style="background:var(--surface); border-radius:20px; border:1px solid var(--border-bright); padding:28px 26px; width:380px; max-width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.18); position:relative;">
@@ -1846,6 +1845,5 @@
   </div>
 </div>
 
-<script src="app.js"></script>
 </body>
 </html>
