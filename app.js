@@ -4511,6 +4511,45 @@ window.addEventListener('DOMContentLoaded', function() {
     };
   }
 
+  // Admin only, run from the Console: gives every old student (profile without authUid) a real
+  // Firebase Auth account with a random password, links it, then emails a password-reset link so the
+  // student chooses their own password. Optional: adminMigrateLegacyAccounts(['202301']) to test on a few IDs.
+  window.adminMigrateLegacyAccounts = async (onlyIds) => {
+    if(!currentSession || currentSession.role !== 'admin') return console.warn('Admin only.');
+    const users = await fetchUsersData(true);
+    const todo = Object.entries(users).filter(([id, u]) =>
+      u && u.role !== 'admin' && id !== 'admin' && !u.authUid && u.email && (!onlyIds || onlyIds.includes(id)));
+    if(!todo.length) return console.log('Nothing to migrate.');
+    if(!confirm(`Create login accounts for ${todo.length} student(s) and email each one a password-reset link?`)) return;
+    const report = { created: [], alreadyHadAccount: [], failed: [] };
+    for(const [id, u] of todo) {
+      const email = String(u.email).trim();
+      try {
+        const tmp = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
+        const acct = await createStudentAuthAccount(email, tmp);
+        try {
+          await update(ref(db), { [`/users/${id}/authUid`]: acct.uid });
+          await set(ref(db, `loginMap/${id}`), { email, authUid: acct.uid });
+          await set(ref(db, `publicProfiles/${id}`), { name: u.name || id, profilePic: u.profilePic || '', authUid: acct.uid });
+          await acct.finish(true);
+        } catch(e) { await acct.finish(false); throw e; }
+        await auth.sendPasswordResetEmail(email);
+        report.created.push(id);
+      } catch(e) {
+        if(e.code === 'auth/email-already-in-use') {
+          // an Auth account with this email already exists: just send the reset link; first login links it
+          try { await auth.sendPasswordResetEmail(email); report.alreadyHadAccount.push(id); }
+          catch(e2) { report.failed.push([id, e2.code || e2.message]); }
+        } else {
+          report.failed.push([id, e.code || e.message]);
+        }
+      }
+    }
+    invalidateUsersCache();
+    console.log('Legacy account migration finished:', report);
+    alert(`Done.\nCreated + email sent: ${report.created.length}\nAlready had an account (email sent): ${report.alreadyHadAccount.length}\nFailed: ${report.failed.length}\nDetails are in the Console (F12).`);
+  };
+
   window.setAddStudentFormOpen = (open) => {
     const card = document.getElementById('add-student-card');
     if(!card) return;
