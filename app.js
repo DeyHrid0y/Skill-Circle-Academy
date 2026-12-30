@@ -1532,6 +1532,7 @@ window.addEventListener('DOMContentLoaded', function() {
       return;
     }
     const sheets = Object.entries(snap.val()).map(([key, s]) => ({ key, ...s }))
+      .filter(s => /^[A-Za-z0-9_-]+$/.test(s.key))
       .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
     window._adminGpaSheetsCache = Object.fromEntries(sheets.map(s => [s.key, s]));
 
@@ -1634,16 +1635,16 @@ window.addEventListener('DOMContentLoaded', function() {
         </div>
         ${sub.hasPapers ? '<div style="font-size:10px; font-weight:700; color:var(--accent); margin-bottom:4px;">1st Paper</div>' : ''}
         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
-          <input type="number" class="ae-mcq-p1" data-i="${i}" value="${sub.hasPapers ? (sub.paper1?.mcq ?? '') : (sub.mcq ?? '')}" placeholder="MCQ" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
-          <input type="number" class="ae-cq-p1" data-i="${i}" value="${sub.hasPapers ? (sub.paper1?.cq ?? '') : (sub.cq ?? '')}" placeholder="CQ" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
-          <input type="number" class="ae-prac-p1" data-i="${i}" value="${sub.hasPapers ? (sub.paper1?.practical ?? '') : (sub.practical ?? '')}" placeholder="Prac" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
+          <input type="number" class="ae-mcq-p1" data-i="${i}" value="${escapeHtml(sub.hasPapers ? (sub.paper1?.mcq ?? '') : (sub.mcq ?? ''))}" placeholder="MCQ" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
+          <input type="number" class="ae-cq-p1" data-i="${i}" value="${escapeHtml(sub.hasPapers ? (sub.paper1?.cq ?? '') : (sub.cq ?? ''))}" placeholder="CQ" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
+          <input type="number" class="ae-prac-p1" data-i="${i}" value="${escapeHtml(sub.hasPapers ? (sub.paper1?.practical ?? '') : (sub.practical ?? ''))}" placeholder="Prac" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
         </div>
         <div class="ae-paper2-wrap-${i}" style="${sub.hasPapers ? '' : 'display:none;'} margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
           <div style="font-size:10px; font-weight:700; color:var(--accent); margin-bottom:4px;">2nd Paper</div>
           <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
-            <input type="number" class="ae-mcq-p2" data-i="${i}" value="${sub.paper2?.mcq ?? ''}" placeholder="MCQ" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
-            <input type="number" class="ae-cq-p2" data-i="${i}" value="${sub.paper2?.cq ?? ''}" placeholder="CQ" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
-            <input type="number" class="ae-prac-p2" data-i="${i}" value="${sub.paper2?.practical ?? ''}" placeholder="Prac" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
+            <input type="number" class="ae-mcq-p2" data-i="${i}" value="${escapeHtml(sub.paper2?.mcq ?? '')}" placeholder="MCQ" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
+            <input type="number" class="ae-cq-p2" data-i="${i}" value="${escapeHtml(sub.paper2?.cq ?? '')}" placeholder="CQ" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
+            <input type="number" class="ae-prac-p2" data-i="${i}" value="${escapeHtml(sub.paper2?.practical ?? '')}" placeholder="Prac" style="padding:6px; text-align:center; border:1px solid var(--border); border-radius:6px;">
           </div>
         </div>
       </div>
@@ -1900,7 +1901,7 @@ window.addEventListener('DOMContentLoaded', function() {
       const snap = await get(child(ref(db), 'config/academyLogoUrl'));
       const logoUrl = snap.exists() ? snap.val() : null;
       document.querySelectorAll('.academy-logo-icon').forEach(el => {
-        el.innerHTML = logoUrl ? `<img src="${logoUrl}" alt="Skill Circle Academy logo">` : '🎓';
+        el.innerHTML = logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="Skill Circle Academy logo">` : '🎓';
       });
     } catch(e) { console.warn('applyAcademyLogo failed:', e); }
   };
@@ -2367,11 +2368,11 @@ window.addEventListener('DOMContentLoaded', function() {
     rows.sort((a, b) => new Date(a.date) - new Date(b.date));
     tbody.innerHTML = rows.map(r => `
       <tr>
-        <td style="font-family:var(--mono);">${r.sId}</td>
-        <td style="font-weight:600;">${r.name}</td>
+        <td style="font-family:var(--mono);">${escapeHtml(r.sId)}</td>
+        <td style="font-weight:600;">${escapeHtml(r.name)}</td>
         <td style="font-family:var(--mono); color:var(--purple); font-weight:600;">${formatExamDate(r.date)}</td>
-        <td style="font-weight:600; color:var(--accent);">${r.subject}</td>
-        <td>${r.topics}</td>
+        <td style="font-weight:600; color:var(--accent);">${escapeHtml(r.subject)}</td>
+        <td>${escapeHtml(r.topics)}</td>
       </tr>
     `).join('');
   };
@@ -2654,7 +2655,7 @@ window.addEventListener('DOMContentLoaded', function() {
         .filter(([id, u]) => u.role !== 'admin' && (u.status || 'Present') === 'Present')
         .map(([id, u]) => ({ id, name: u.name || `Student ${id}` }))
         .sort((a, b) => a.name.localeCompare(b.name));
-      optionsHtml += students.map(s => `<option value="${s.id}">${s.name} (ID: ${s.id})</option>`).join('');
+      optionsHtml += students.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (ID: ${escapeHtml(s.id)})</option>`).join('');
     }
     dropdownIds.forEach(elId => {
       const el = document.getElementById(elId);
@@ -3593,10 +3594,10 @@ window.addEventListener('DOMContentLoaded', function() {
   // result table, showing both papers separately when 1st & 2nd Paper were combined.
   function marksBreakdownLine(s) {
     if(s.hasPapers && s.paper1 && s.paper2) {
-      return `<span style="font-size:10px; color:var(--text-muted); font-weight:400;">1st: MCQ ${s.paper1.mcq} • CQ ${s.paper1.cq} • Prac ${s.paper1.practical}<br>2nd: MCQ ${s.paper2.mcq} • CQ ${s.paper2.cq} • Prac ${s.paper2.practical}</span>`;
+      return `<span style="font-size:10px; color:var(--text-muted); font-weight:400;">1st: MCQ ${escapeHtml(s.paper1.mcq)} • CQ ${escapeHtml(s.paper1.cq)} • Prac ${escapeHtml(s.paper1.practical)}<br>2nd: MCQ ${escapeHtml(s.paper2.mcq)} • CQ ${escapeHtml(s.paper2.cq)} • Prac ${escapeHtml(s.paper2.practical)}</span>`;
     }
     if(s.mcq !== undefined) {
-      return `<span style="font-size:10px; color:var(--text-muted); font-weight:400;">MCQ ${s.mcq} • CQ ${s.cq} • Prac ${s.practical}</span>`;
+      return `<span style="font-size:10px; color:var(--text-muted); font-weight:400;">MCQ ${escapeHtml(s.mcq)} • CQ ${escapeHtml(s.cq)} • Prac ${escapeHtml(s.practical)}</span>`;
     }
     return '';
   }
@@ -3767,6 +3768,7 @@ window.addEventListener('DOMContentLoaded', function() {
       return;
     }
     const sheets = Object.entries(snap.val()).map(([key, s]) => ({ key, ...s }))
+      .filter(s => /^[A-Za-z0-9_-]+$/.test(s.key))
       .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
     window._myGpaSheetsCache = Object.fromEntries(sheets.map(s => [s.key, s]));
     tbody.innerHTML = sheets.map(s => {
@@ -3997,7 +3999,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const avatarEl = document.getElementById('p-avatar');
     if(avatarEl) {
       if(user.profilePic) {
-        avatarEl.innerHTML = `<img src="${user.profilePic}" alt="${escapeHtml(currentSession.name || '')}" style="width:100%; height:100%; object-fit:cover;">`;
+        avatarEl.innerHTML = `<img src="${escapeHtml(user.profilePic)}" alt="${escapeHtml(currentSession.name || '')}" style="width:100%; height:100%; object-fit:cover;">`;
       } else {
         const initials = currentSession.name ? currentSession.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : '??';
         avatarEl.innerHTML = '';
@@ -4196,7 +4198,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const initials = u.name ? u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() : '??';
     const avatarEl = document.getElementById('sp-avatar');
     if(u.profilePic) {
-      avatarEl.innerHTML = `<img src="${u.profilePic}" alt="${escapeHtml(u.name || '')}" style="width:100%; height:100%; object-fit:cover;">`;
+      avatarEl.innerHTML = `<img src="${escapeHtml(u.profilePic)}" alt="${escapeHtml(u.name || '')}" style="width:100%; height:100%; object-fit:cover;">`;
     } else {
       avatarEl.innerHTML = '';
       avatarEl.innerText = initials;
@@ -4230,7 +4232,7 @@ window.addEventListener('DOMContentLoaded', function() {
         spHscWrap.style.display = 'none';
       }
     }
-    document.getElementById('sp-role-badge').innerHTML = `<span class="badge badge-${u.role}">${u.role.toUpperCase()}</span>`;
+    document.getElementById('sp-role-badge').innerHTML = `<span class="badge badge-${escapeHtml(u.role)}">${escapeHtml(String(u.role).toUpperCase())}</span>`;
 
     // Load stats
     const [resSnap, paySnap, hwSnap] = await Promise.all([
@@ -4432,7 +4434,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if(allUsersCache[userId]) allUsersCache[userId].profilePic = picUrl;
 
     const avatarEl = document.getElementById('sp-avatar');
-    avatarEl.innerHTML = `<img src="${picUrl}" style="width:100%; height:100%; object-fit:cover;">`;
+    avatarEl.innerHTML = `<img src="${escapeHtml(picUrl)}" style="width:100%; height:100%; object-fit:cover;">`;
     fileInput.value = '';
     document.getElementById('sp-pic-drive-link').value = '';
     alert('✅ Profile picture saved!');
