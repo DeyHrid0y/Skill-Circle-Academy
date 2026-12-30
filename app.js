@@ -630,7 +630,7 @@ window.addEventListener('DOMContentLoaded', function() {
   //   publicProfiles/{id} name + photo (for the dashboard ranking cards)
   //   idCounters/{20YY}   last serial used per batch (for signup ID generation)
   window.adminBackfillSecurity = async (force) => {
-    if(!force && localStorage.getItem('scSecBackfillDone') === '1') return;
+    if(!force && localStorage.getItem('scSecBackfillV2') === '1') return;
     try {
       const users = await fetchUsersData(true);
       const [mapSnap, profSnap] = await Promise.all([
@@ -642,7 +642,7 @@ window.addEventListener('DOMContentLoaded', function() {
       const noAuthUid = [];
       for(const id of Object.keys(users)) {
         const u = users[id] || {};
-        if(u.email && u.authUid && !maps[id]) await set(ref(db, `loginMap/${id}`), { email: u.email, authUid: u.authUid });
+        if(u.email && !maps[id]) await set(ref(db, `loginMap/${id}`), { email: u.email, authUid: u.authUid || '' });
         if(!u.authUid) noAuthUid.push(id);
         if(u.role !== 'admin' && (!profs[id] || profs[id].name !== u.name || (profs[id].profilePic || '') !== (u.profilePic || ''))) {
           await set(ref(db, `publicProfiles/${id}`), { name: u.name || id, profilePic: u.profilePic || '', authUid: u.authUid || '' });
@@ -653,7 +653,7 @@ window.addEventListener('DOMContentLoaded', function() {
         }
       }
       for(const p of Object.keys(counters)) await bumpIdCounter(p + String(counters[p]).padStart(2, '0'));
-      localStorage.setItem('scSecBackfillDone', '1');
+      localStorage.setItem('scSecBackfillV2', '1');
       console.log('Security backfill done. Users with no authUid (need a password reset/re-link):', noAuthUid);
     } catch(e) { console.warn('adminBackfillSecurity failed:', e); }
   };
@@ -1018,9 +1018,9 @@ window.addEventListener('DOMContentLoaded', function() {
         try {
           await update(ref(db), { [`/users/${id}/authUid`]: credential.user.uid });
           userData.authUid = credential.user.uid;
-          await set(ref(db, `loginMap/${id}`), { email, authUid: credential.user.uid });
-          await set(ref(db, `publicProfiles/${id}`), { name: userData.name || id, profilePic: userData.profilePic || '', authUid: credential.user.uid });
         } catch(e) { console.warn('authUid link failed:', e); }
+        // optional directory copies (admin-only in rules; the next admin backfill fixes them)
+        try { await set(ref(db, `loginMap/${id}`), { email, authUid: credential.user.uid }); } catch(_) {}
       }
       // Make sure the directory cannot point one ID at a different Auth account.
       if(userData.authUid && credential.user.uid !== userData.authUid) {
