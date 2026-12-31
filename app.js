@@ -534,7 +534,7 @@ window.addEventListener('DOMContentLoaded', function() {
     document.getElementById('login-page').style.display = 'none';
     document.getElementById('portal-page').style.display = 'block';
     if(currentSession.role === 'admin') {
-      window.adminBackfillSecurity().then(() => window.refreshPublicStats());
+      window.adminBackfillSecurity().then(() => window.adminRemovePasswordHashes()).then(() => window.refreshPublicStats());
       document.getElementById('menu-admin').classList.remove('hidden');
       document.getElementById('menu-user').classList.add('hidden');
       document.getElementById('sidebar-logout-footer').style.display = '';
@@ -656,6 +656,27 @@ window.addEventListener('DOMContentLoaded', function() {
       localStorage.setItem('scSecBackfillV2', '1');
       console.log('Security backfill done. Users with no authUid (need a password reset/re-link):', noAuthUid);
     } catch(e) { console.warn('adminBackfillSecurity failed:', e); }
+  };
+
+  // Admin only, runs once: deletes every stored password hash (users.pass) and plain-text password
+  // request (passRequests.requestedPass). Firebase Authentication is the only place passwords live.
+  window.adminRemovePasswordHashes = async () => {
+    if(localStorage.getItem('scPassHashesRemoved') === '1') return;
+    try {
+      const FV = firebase.firestore.FieldValue;
+      let n = 0;
+      const users = await _db.collection('users').get();
+      for(const d of users.docs) {
+        if('pass' in d.data()) { await d.ref.update({ pass: FV.delete() }); n++; }
+      }
+      const reqs = await _db.collection('passRequests').get();
+      for(const d of reqs.docs) {
+        if('requestedPass' in d.data()) await d.ref.update({ requestedPass: FV.delete() });
+      }
+      invalidateUsersCache();
+      localStorage.setItem('scPassHashesRemoved', '1');
+      console.log(`Password hashes removed from ${n} profile(s).`);
+    } catch(e) { console.warn('adminRemovePasswordHashes failed:', e); }
   };
 
   // Raises idCounters/{20YY} to at least this ID's serial (admin-created IDs keep the counter in sync)
@@ -855,26 +876,36 @@ window.addEventListener('DOMContentLoaded', function() {
 
     // 1. Which email does this account sign in with?
     let email = null;
+    let pend = '';
     try {
       const mapSnap = await get(child(ref(db), `loginMap/${id}`));
-      if(mapSnap.exists()) email = (mapSnap.val() || {}).email || null;
+      if(mapSnap.exists()) {
+        const mv = mapSnap.val() || {};
+        email = mv.email || null;
+        pend = String(mv.pendingEmail || '').trim();
+      }
     } catch(err) {
       console.error('Reset: account lookup failed:', err);
       return show(false, "❌ Couldn't look up your account right now. Please try again, or contact the academy on WhatsApp.");
     }
     if(!email) return show(false, '❌ No account found with this Student ID.');
 
-    // 2. Firebase sends the reset link
-    try {
-      await auth.sendPasswordResetEmail(email);
-    } catch(err) {
-      console.error('Reset: sending the email failed:', err);
+    // 2. Firebase sends the reset link (to the new email too, if a change is waiting for verification)
+    const targets = [email];
+    if(pend && pend.toLowerCase() !== email.toLowerCase()) targets.push(pend);
+    let sentAny = false, lastErr = null;
+    for(const t of targets) {
+      try { await auth.sendPasswordResetEmail(t); sentAny = true; }
+      catch(err) { console.error('Reset: sending the email failed:', err); lastErr = err; }
+    }
+    if(!sentAny) {
+      const err = lastErr;
       if(err && err.code === 'auth/too-many-requests') return show(false, '⏳ Too many requests. Please wait a few minutes and try again.');
       if(err && err.code === 'auth/user-not-found') return show(false, "❌ This account isn't set up for email reset yet. Please contact the academy on WhatsApp.");
       return show(false, "❌ Couldn't send the email right now. Please try again, or contact the academy on WhatsApp.");
     }
     lastResetRequestAt = Date.now();
-    show(true, `✅ Reset link sent to <b>${escapeHtml(maskEmail(email))}</b><br><small style="color:var(--text-muted); display:block; margin-top:6px;">Open the email and follow the link to set a new password. Can't find it? Check your spam folder, or contact the academy on WhatsApp.</small>`);
+    show(true, `✅ Reset link sent to <b>${escapeHtml(maskEmail(email))}</b>${targets.length > 1 ? ' and <b>' + escapeHtml(maskEmail(pend)) + '</b>' : ''}<br><small style="color:var(--text-muted); display:block; margin-top:6px;">Open the email and follow the link to set a new password. Can't find it? Check your spam folder, or contact the academy on WhatsApp.</small>`);
     document.getElementById('forgot-id').value = '';
   };
 
@@ -909,11 +940,10 @@ window.addEventListener('DOMContentLoaded', function() {
         return alert("Account creation failed: " + (e.message || e));
       }
 
-      const hashedPass = await sha256Hex(pass);
       try {
         id = await claimNextStudentId(id.slice(0, 4));   // final, collision-free ID
         await set(ref(db, `users/${id}`), {
-          name, email, phone, pass: hashedPass, role: 'user', level, group, authUid: credential.user.uid, regKey: secret
+          name, email, phone, role: 'user', level, group, authUid: credential.user.uid, regKey: secret
         });
         // Public login directory contains ONLY the student ID -> Auth email mapping.
         // Passwords are never stored here.
@@ -956,45 +986,35 @@ window.addEventListener('DOMContentLoaded', function() {
       if(mapSnap.exists()) {
         loginInfo = mapSnap.val() || {};
       } else {
-        // One-time migration path for legacy users.
-        let legacySnap;
-        try { legacySnap = await get(child(ref(db), `users/${id}`)); }
-        catch(_) { legacySnap = { exists: () => false }; }   // blocked by rules = not migrated
-        if(!legacySnap.exists()) {
-          if(rl.data && rl.key) loginRateLimitFail(rl.key, rl.data);
-          return alert('Wrong ID or Password!');
-        }
-        const legacyUser = legacySnap.val() || {};
-        const legacyEmail = String(legacyUser.email || '').trim();
-        if(!legacyEmail || !legacyUser.pass) {
-          if(rl.data && rl.key) loginRateLimitFail(rl.key, rl.data);
-          return alert('Account configuration is incomplete. Please contact the admin.');
-        }
-
-        // Check the existing Firestore password only to bootstrap an already
-        // existing account. It is never stored in localStorage or loginMap.
-        const legacyPasswordOK = await verifyPassword(legacyUser.pass, pass);
-        if(!legacyPasswordOK) {
-          if(rl.data && rl.key) loginRateLimitFail(rl.key, rl.data);
-          return alert('Wrong ID or Password!');
-        }
-
-        loginInfo = { email: legacyEmail, authUid: legacyUser.authUid || '' };
+        // Every account has a loginMap entry; no entry means no such student ID.
+        if(rl.data && rl.key) loginRateLimitFail(rl.key, rl.data);
+        return alert('Wrong ID or Password!');
       }
 
       const email = String(loginInfo.email || '').trim();
       if(!email) return alert('Account configuration is incomplete. Please contact the admin.');
 
       let credential;
+      let signedInWith = email;
       try {
         credential = await auth.signInWithEmailAndPassword(email, pass);
-      } catch(authErr) {
+      } catch(authErr0) {
+        let authErr = authErr0;
+        // The student may have verified a new login email that is still listed as "pending"
+        const pend = String(loginInfo.pendingEmail || '').trim();
+        if(pend && pend.toLowerCase() !== email.toLowerCase()
+           && ['auth/wrong-password', 'auth/invalid-credential', 'auth/user-not-found'].includes(authErr0.code)) {
+          try { credential = await auth.signInWithEmailAndPassword(pend, pass); signedInWith = pend; }
+          catch(e2) { authErr = authErr0; }
+        }
+        if(!credential) {
         if(rl.data && rl.key) loginRateLimitFail(rl.key, rl.data);
         if(authErr.code === 'auth/wrong-password' || authErr.code === 'auth/invalid-credential')
           return alert('Wrong ID or Password!');
         if(authErr.code === 'auth/user-not-found')
           return alert('This account is not available in Firebase Authentication. Please use the same password that was used when the Firebase Auth account was created, or reset the account password.');
         throw authErr;
+        }
       }
 
       // If this was an old account, create its ID -> email mapping now.
@@ -1028,6 +1048,14 @@ window.addEventListener('DOMContentLoaded', function() {
         return alert('Account security check failed. Please contact the admin.');
       }
 
+      // Signed in with a verified new email: make it the official one everywhere.
+      if(signedInWith.toLowerCase() !== email.toLowerCase()) {
+        try { await set(ref(db, `loginMap/${id}`), { email: signedInWith, authUid: credential.user.uid }); }
+        catch(e) { console.warn('loginMap email promotion skipped:', e); }
+        try { await update(ref(db), { [`/users/${id}/email`]: signedInWith }); userData.email = signedInWith; }
+        catch(e) { console.warn('profile email promotion skipped:', e); }
+      }
+
       loginRateLimitReset(rl.key);
       currentSession = { ...userData, id, authUid: credential.user.uid };
       delete currentSession.pass;
@@ -1037,7 +1065,7 @@ window.addEventListener('DOMContentLoaded', function() {
       document.getElementById('portal-page').style.display = 'block';
 
       if(currentSession.role === 'admin' || id === 'admin') {
-        window.adminBackfillSecurity().then(() => window.refreshPublicStats());
+        window.adminBackfillSecurity().then(() => window.adminRemovePasswordHashes()).then(() => window.refreshPublicStats());
         document.getElementById('menu-admin').classList.remove('hidden');
         document.getElementById('menu-user').classList.add('hidden');
         document.getElementById('sidebar-logout-footer').style.display = '';
@@ -3067,35 +3095,22 @@ window.addEventListener('DOMContentLoaded', function() {
     };
 
     if(!current || !newPass || !confirm) return showMsg('❌ Please fill in all fields.', false);
-    if(newPass.length < 4) return showMsg('❌ New password must be at least 4 characters.', false);
+    if(newPass.length < 6) return showMsg('❌ New password must be at least 6 characters.', false);
     if(newPass !== confirm) return showMsg('❌ New passwords do not match.', false);
 
-    // Verify current password against Firebase
-    const snapshot = await get(child(ref(db), `users/${currentSession.id}`));
-    if(!snapshot.exists()) return showMsg('❌ Account not found.', false);
-    const userData = snapshot.val();
-    const currentValid = await verifyPassword(userData.pass, current);
-    if(!currentValid) return showMsg('❌ Current password is incorrect.', false);
+    const cu = auth.currentUser;
+    if(!cu || !cu.email) return showMsg('❌ Please log out, log in again, and retry.', false);
     if(current === newPass) return showMsg('❌ New password must be different from the current one.', false);
-
-    // Update password directly in Firebase (hashed) — kept as a fallback/legacy record
-    const hashedNew = await sha256Hex(newPass);
-    await update(ref(db), { [`/users/${currentSession.id}/pass`]: hashedNew });
-    localStorage.setItem('skillCircleSession', JSON.stringify(currentSession));
-
-    // Also update the real Firebase Auth password, so future logins go through
-    // the primary (secure) sign-in path. Signing in fresh with the just-verified
-    // current password doubles as reauthentication, which Firebase requires
-    // before allowing a sensitive change like updatePassword.
-    if(userData.email) {
-      try {
-        await auth.signInWithEmailAndPassword(userData.email, current);
-        await auth.currentUser.updatePassword(newPass);
-      } catch(authErr) {
-        console.warn('Firebase Auth password update skipped:', authErr.message);
-        // Not fatal — the DB hash above still updated, and login will silently
-        // (re)migrate this account to Auth on the next sign-in attempt.
-      }
+    try {
+      // Firebase asks for the current password again before a sensitive change.
+      await cu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(cu.email, current));
+      await cu.updatePassword(newPass);
+    } catch(authErr) {
+      console.warn('Password change failed:', authErr);
+      if(authErr.code === 'auth/wrong-password' || authErr.code === 'auth/invalid-credential') return showMsg('❌ Current password is incorrect.', false);
+      if(authErr.code === 'auth/weak-password') return showMsg('❌ New password is too weak. Use at least 6 characters.', false);
+      if(authErr.code === 'auth/too-many-requests') return showMsg('⏳ Too many attempts. Please wait a few minutes and try again.', false);
+      return showMsg('❌ Could not change the password: ' + escapeHtml(authErr.code || authErr.message), false);
     }
 
     document.getElementById('cp-current').value = '';
@@ -4054,28 +4069,49 @@ window.addEventListener('DOMContentLoaded', function() {
     if(!newName || !newEmail) return alert("Fields cannot be empty!");
     if(!editingId) return alert("Something went wrong — no profile is selected to update. Please close this and try again.");
 
+    // Changing your OWN email also changes your login email, so Firebase must verify the new address first.
+    const emailChanged = editingId === currentSession.id
+      && newEmail.toLowerCase() !== String(currentSession.email || '').toLowerCase();
+    if(emailChanged) {
+      try {
+        const cu = auth.currentUser;
+        if(!cu) return alert('Please log in again and retry.');
+        await cu.verifyBeforeUpdateEmail(newEmail);
+        await update(ref(db), { [`/loginMap/${editingId}/pendingEmail`]: newEmail });
+      } catch(e) {
+        console.error('Email change failed:', e);
+        if(e.code === 'auth/requires-recent-login') return alert('For security, please log out, log in again, and then change your email.');
+        if(e.code === 'auth/invalid-email') return alert('Please enter a valid email address.');
+        if(e.code === 'auth/email-already-in-use') return alert('This email is already used by another account.');
+        return alert(`❌ Could not start the email change: ${e.code || e.message}`);
+      }
+    }
+
     const updates = {};
     updates[`/users/${editingId}/name`] = newName;
-    updates[`/users/${editingId}/email`] = newEmail;
+    if(!emailChanged) updates[`/users/${editingId}/email`] = newEmail;   // own email changes are saved after verification
     updates[`/users/${editingId}/institution`] = newInstitution;
     updates[`/users/${editingId}/sscResult`] = newSscResult;
     if(hscVisible) updates[`/users/${editingId}/hscResult`] = newHscResult;
 
     try {
       await update(ref(db), updates);
-      await update(ref(db), { [`/publicProfiles/${editingId}/name`]: newName });
+      try { await update(ref(db), { [`/publicProfiles/${editingId}/name`]: newName }); }
+      catch(e) { console.warn('publicProfiles name sync skipped:', e); }
       if(editingId === currentSession.id) {
         currentSession.name = newName;
-        currentSession.email = newEmail;
+        if(!emailChanged) currentSession.email = newEmail;
         localStorage.setItem('skillCircleSession', JSON.stringify(currentSession));
       }
       invalidateUsersCache();
-      alert("✅ Profile updated successfully!");
+      alert(emailChanged
+        ? `✅ Profile updated.\n\nWe sent a verification link to ${newEmail}. Open it to confirm your new email. Your login ID and password stay the same.`
+        : "✅ Profile updated successfully!");
       window.closeModal();
       if(currentSession.role === 'admin') renderUserTable(); else loadProfileData();
     } catch(err) {
       console.error('saveProfile failed:', err);
-      alert(`❌ Update failed: ${err.message || err}\n\nThis is usually a Firebase permissions issue — check your Realtime Database Rules.`);
+      alert(`❌ Update failed: ${err.message || err}\n\nThis is usually a Firebase permissions issue — check your Firestore Rules.`);
     }
   };
 
@@ -4384,26 +4420,19 @@ window.addEventListener('DOMContentLoaded', function() {
   };
 
   window.adminResetStudentPassword = async (userId) => {
-    const sendEmailInstead = confirm(`Reset password for Student ID ${userId}:\n\nOK = Send a password reset email (student sets their own new password)\nCancel = Set a temporary password yourself instead`);
-
-    if(sendEmailInstead) {
-      const emailSnap = await get(child(ref(db), `users/${userId}/email`));
-      if(!emailSnap.exists()) return alert('No email found for this student.');
-      try {
-        await auth.sendPasswordResetEmail(emailSnap.val());
-        alert(`✅ Password reset email sent to ${emailSnap.val()}.`);
-      } catch(e) {
-        alert(`❌ Couldn't send reset email: ${e.message}\n\nYou can still set a temporary password directly instead.`);
-      }
-      return;
+    if(!confirm(`Send a password reset email to Student ID ${userId}?\n\nThe student opens the link and chooses a new password.`)) return;
+    let email = null;
+    try {
+      const mapSnap = await get(child(ref(db), `loginMap/${userId}`));
+      if(mapSnap.exists()) email = (mapSnap.val() || {}).email || null;
+    } catch(_) {}
+    if(!email) return alert('No login email found for this student.');
+    try {
+      await auth.sendPasswordResetEmail(email);
+      alert(`✅ Password reset email sent to ${email}.`);
+    } catch(e) {
+      alert(`❌ Couldn't send the reset email: ${e.message}`);
     }
-
-    const newPass = prompt(`Set a temporary password for Student ID ${userId} (min 4 characters):`);
-    if(newPass === null) return; // cancelled
-    if(newPass.length < 4) return alert("Password must be at least 4 characters!");
-    const hashed = await sha256Hex(newPass);
-    await update(ref(db), { [`/users/${userId}/pass`]: hashed });
-    alert(`✅ Temporary password set for ${userId}. Please share it with the student directly. They'll be signed in through it automatically on next login.`);
   };
 
   // ── Admin: set a student's profile picture — direct file upload OR a Google Drive link ──
@@ -4514,18 +4543,28 @@ window.addEventListener('DOMContentLoaded', function() {
   // Admin only, run from the Console: gives every old student (profile without authUid) a real
   // Firebase Auth account with a random password, links it, then emails a password-reset link so the
   // student chooses their own password. Optional: adminMigrateLegacyAccounts(['202301']) to test on a few IDs.
-  window.adminMigrateLegacyAccounts = async (onlyIds) => {
+  // adminMigrateLegacyAccounts(null, { sendEmail: false }) skips the email: each student gets a random
+  // password that is printed once in a table in the Console, for you to hand to them.
+  window.adminMigrateLegacyAccounts = async (onlyIds, opts = {}) => {
+    const sendEmail = opts.sendEmail !== false;
     if(!currentSession || currentSession.role !== 'admin') return console.warn('Admin only.');
     const users = await fetchUsersData(true);
     const todo = Object.entries(users).filter(([id, u]) =>
       u && u.role !== 'admin' && id !== 'admin' && !u.authUid && u.email && (!onlyIds || onlyIds.includes(id)));
     if(!todo.length) return console.log('Nothing to migrate.');
-    if(!confirm(`Create login accounts for ${todo.length} student(s) and email each one a password-reset link?`)) return;
+    if(!confirm(sendEmail
+      ? `Create login accounts for ${todo.length} student(s) and email each one a password-reset link?`
+      : `Create login accounts for ${todo.length} student(s) with a random password each (no email)? The passwords are shown once in the Console.`)) return;
     const report = { created: [], alreadyHadAccount: [], failed: [] };
+    const handout = [];
+    const friendlyPassword = () => {   // 8 chars, no look-alike characters (0/O, 1/l/I)
+      const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+      return Array.from(crypto.getRandomValues(new Uint8Array(8)), b => chars[b % chars.length]).join('');
+    };
     for(const [id, u] of todo) {
       const email = String(u.email).trim();
       try {
-        const tmp = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
+        const tmp = sendEmail ? btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))) : friendlyPassword();
         const acct = await createStudentAuthAccount(email, tmp);
         try {
           await update(ref(db), { [`/users/${id}/authUid`]: acct.uid });
@@ -4533,7 +4572,8 @@ window.addEventListener('DOMContentLoaded', function() {
           await set(ref(db, `publicProfiles/${id}`), { name: u.name || id, profilePic: u.profilePic || '', authUid: acct.uid });
           await acct.finish(true);
         } catch(e) { await acct.finish(false); throw e; }
-        await auth.sendPasswordResetEmail(email);
+        if(sendEmail) await auth.sendPasswordResetEmail(email);
+        else handout.push({ ID: id, Name: u.name || '', Email: email, Password: tmp });
         report.created.push(id);
       } catch(e) {
         if(e.code === 'auth/email-already-in-use') {
@@ -4547,6 +4587,7 @@ window.addEventListener('DOMContentLoaded', function() {
     }
     invalidateUsersCache();
     console.log('Legacy account migration finished:', report);
+    if(handout.length) { console.log('Give each student their ID and password (shown only now):'); console.table(handout); }
     alert(`Done.\nCreated + email sent: ${report.created.length}\nAlready had an account (email sent): ${report.alreadyHadAccount.length}\nFailed: ${report.failed.length}\nDetails are in the Console (F12).`);
   };
 
@@ -4598,9 +4639,8 @@ window.addEventListener('DOMContentLoaded', function() {
       return alert("Account creation failed: " + ((e && e.message) || e));
     }
 
-    const hashedPass = await sha256Hex(pass);
     try {
-      await set(ref(db, 'users/' + id), { name, email, phone, pass: hashedPass, role, status, level, group, institution, sscResult, hscResult, monthlyFee, authUid: acct.uid });
+      await set(ref(db, 'users/' + id), { name, email, phone, role, status, level, group, institution, sscResult, hscResult, monthlyFee, authUid: acct.uid });
       // Public login directory: student ID -> Auth email (never a password)
       await set(ref(db, `loginMap/${id}`), { email, authUid: acct.uid });
       await set(ref(db, `publicProfiles/${id}`), { name, profilePic: '', authUid: acct.uid });
@@ -4887,10 +4927,10 @@ window.addEventListener('DOMContentLoaded', function() {
       <tr>
         <td style="font-family:var(--mono); color:var(--accent); font-weight:700;">${escapeHtml(req.studentId)}</td>
         <td style="font-weight:500;">${escapeHtml(req.name)}</td>
-        <td style="font-family:var(--mono); color:var(--gold);">${escapeHtml(req.requestedPass)}</td>
+        <td style="font-family:var(--mono); color:var(--gold);">•••••</td>
         <td style="color:var(--text-muted); font-size:12px;">${escapeHtml(req.time)}</td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-sm passreq-approve-btn" style="background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.3);color:var(--green);" data-key="${escapeHtml(key)}" data-sid="${escapeHtml(req.studentId)}" data-newpass="${escapeHtml(req.requestedPass)}">✅ Approve</button>
+          <button class="btn-sm passreq-approve-btn" style="background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.3);color:var(--green);" data-key="${escapeHtml(key)}" data-sid="${escapeHtml(req.studentId)}">✅ Approve</button>
           <button class="btn-sm passreq-reject-btn" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" data-key="${escapeHtml(key)}">❌ Reject</button>
         </td>
       </tr>
@@ -4905,14 +4945,18 @@ window.addEventListener('DOMContentLoaded', function() {
   }
   window.loadPassRequests = loadPassRequests;
 
-  window.approvePassRequest = async (reqKey, studentId, newPass) => {
-    if(!confirm(`Approve password reset for Student ID: ${studentId}?\nNew password will be set to: ${newPass}`)) return;
-    const hashedPass = await sha256Hex(newPass);
-    const updates = {};
-    updates[`/users/${studentId}/pass`] = hashedPass;
-    await update(ref(db), updates);
+  window.approvePassRequest = async (reqKey, studentId) => {
+    if(!confirm(`Send a password reset email to Student ID ${studentId}?`)) return;
+    let email = null;
+    try {
+      const mapSnap = await get(child(ref(db), `loginMap/${studentId}`));
+      if(mapSnap.exists()) email = (mapSnap.val() || {}).email || null;
+    } catch(_) {}
+    if(!email) return alert('No login email found for this student.');
+    try { await auth.sendPasswordResetEmail(email); }
+    catch(e) { return alert(`❌ Couldn't send the reset email: ${e.message}`); }
     await remove(ref(db, `passRequests/${reqKey}`));
-    alert(`✅ Password updated for Student ID: ${studentId}`);
+    alert(`✅ Reset email sent for Student ID: ${studentId}`);
     loadPassRequests();
   };
 
