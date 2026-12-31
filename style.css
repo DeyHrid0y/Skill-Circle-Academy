@@ -16,10 +16,16 @@
     --gold:          #f59e0b;
     --green:         #10b981;
     --red:           #ef4444;
+    /* text-safe versions (WCAG AA on white and on the light grey surfaces) */
+    --green-text:    #047857;
+    --red-text:      #c81e1e;
+    --gold-text:     #b45309;
+    --cyan-text:     #0e7490;
+    --purple-text:   #7c3aed;
     --purple:        #8b5cf6;
     --pink:          #ec4899;
     --text:          #101828;
-    --text-muted:    #667085;
+    --text-muted:    #586174;
     --text-dim:      #475467;
     --radius:        16px;
     --radius-sm:     10px;
@@ -300,7 +306,7 @@
     box-shadow: 0 0 0 4px rgba(99,102,241,0.12);
     background: #fffaf6;
   }
-  .form-group input::placeholder { color: #a0aec0; }
+  .form-group input::placeholder { color: #6b7280; }
   .form-group select option { background: #fffaf6; color: var(--text); }
 
   .site-footer {
@@ -526,11 +532,11 @@
     letter-spacing: 0.3px;
     text-transform: uppercase;
   }
-  .badge-admin   { background: rgba(245,158,11,0.12);  color: var(--gold);   border: 1.5px solid rgba(245,158,11,0.25); }
+  .badge-admin   { background: rgba(245,158,11,0.12);  color: var(--gold-text);   border: 1.5px solid rgba(245,158,11,0.25); }
   .badge-user    { background: rgba(99,102,241,0.12);  color: var(--accent); border: 1.5px solid rgba(99,102,241,0.22); }
-  .badge-paid    { background: rgba(16,185,129,0.12);  color: var(--green);  border: 1.5px solid rgba(16,185,129,0.25); }
-  .badge-pending { background: rgba(239,68,68,0.10);   color: var(--red);    border: 1.5px solid rgba(239,68,68,0.2); }
-  .badge-due     { background: rgba(245,158,11,0.12);  color: var(--gold);   border: 1.5px solid rgba(245,158,11,0.22); }
+  .badge-paid    { background: rgba(16,185,129,0.12);  color: var(--green-text);  border: 1.5px solid rgba(16,185,129,0.25); }
+  .badge-pending { background: rgba(239,68,68,0.10);   color: var(--red-text);    border: 1.5px solid rgba(239,68,68,0.2); }
+  .badge-due     { background: rgba(245,158,11,0.12);  color: var(--gold-text);   border: 1.5px solid rgba(245,158,11,0.22); }
 
   /* ═══════════════════
      TABLE
@@ -683,7 +689,7 @@
     box-shadow: var(--shadow-sm);
   }
   .gpa-label { font-size: 13px; color: var(--text-muted); }
-  .gpa-value { font-size: 40px; font-weight: 800; color: var(--gold); font-family: var(--mono); }
+  .gpa-value { font-size: 40px; font-weight: 800; color: var(--gold-text); font-family: var(--mono); }
 
   /* ── Profile ── */
   .profile-info-item {
@@ -958,7 +964,7 @@
   .neo-sub { margin-bottom: 26px; font-size: 13.5px; color: var(--neo-muted); }
 
   .neo-field { position: relative; margin-bottom: 16px; }
-  .neo-field .neo-ico { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #6b7a99; pointer-events: none; }
+  .neo-field .neo-ico { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #5b6b87; pointer-events: none; }
   .neo-field input {
     width: 100%; box-sizing: border-box; padding: 15px 16px 15px 46px; border: none; outline: none; border-radius: 14px;
     background: #eaf0f9; color: var(--neo-ink); font-family: inherit; font-size: 14px;
@@ -1081,7 +1087,7 @@
   .home-cta-band .home-btn-primary { background: #fff; color: var(--accent); box-shadow: 0 10px 26px rgba(0,0,0,0.18); }
 
   .home-footer { padding: 34px 6vw; text-align: center; color: var(--text-muted); font-size: 13px; border-top: 1px solid var(--border); }
-  .home-footer .wa-link { color: #16a34a; font-weight: 700; text-decoration: none; }
+  .home-footer .wa-link { color: #15803d; font-weight: 700; text-decoration: none; }
 
   @media (max-width: 900px) {
     .home-nav-links { display: none; }
@@ -1130,7 +1136,7 @@
   .sidebar-brand-icon { background: var(--accent); box-shadow: none; }
   .sidebar-brand-name { color: var(--text); }
   .sidebar-brand-name span { color: var(--accent); }
-  .nav-section-label { color: #98a2b3; }
+  .nav-section-label { color: var(--text-muted); }
   .nav-section-label.gold { color: #b54708; }
   .nav-item { color: var(--text-dim); font-weight: 600; gap: 12px; }
   .nav-item:hover { background: #f2f4f7; color: var(--text); }

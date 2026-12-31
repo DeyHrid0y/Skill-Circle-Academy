@@ -4,19 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="YMhq2mSMDL9qgfItYHZ4F7H87Y6Uv4H-ESt94cEEij8" />
-<meta name="description" content="Skill Circle Academy: SSC & HSC coaching with an online student portal for routines, notes, results and payments.">
+<title>Skill Circle Academy — Student & Admin Dashboard</title>
+<meta name="description" content="Skill Circle Academy: SSC &amp; HSC coaching with an online student portal for routines, notes, results and payments.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-size='28' font-weight='700' text-anchor='middle' fill='white' font-family='Arial,sans-serif'%3ESC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261231">
+<!-- Fonts load without blocking the first paint -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<!-- Firebase compat (works with file:// protocol) -->
 <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>window.addEventListener('DOMContentLoaded', function(){ emailjs.init("d0754iMYdWN8ktqGT"); });</script>
+<script>window.addEventListener('DOMContentLoaded', function () { emailjs.init("d0754iMYdWN8ktqGT"); });</script>
+<!-- html2canvas and jsPDF are no longer loaded here: app.js loads them only when someone downloads a PDF/image -->
 </head>
 <body>
 
@@ -26,7 +30,7 @@
     <div class="mobile-brand-icon academy-logo-icon">🎓</div>
     Skill Circle <span>Academy</span>
   </div>
-  <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()">
+  <button aria-label="Open menu" class="hamburger" id="hamburger-btn" onclick="toggleSidebar()">
     <span></span><span></span><span></span>
   </button>
 </div>
@@ -90,17 +94,17 @@
         <p>Organized routines and syllabus tracking so every class builds on the last.</p>
       </div>
       <div class="home-card">
-        <div class="icon-badge" style="background:rgba(139,92,246,0.12); color:var(--purple);">👨‍🏫</div>
+        <div class="icon-badge" style="background:rgba(139,92,246,0.12); color:var(--purple-text);">👨‍🏫</div>
         <h3>Expert Guidance</h3>
         <p>Focused, subject-wise instruction for SSC and HSC students.</p>
       </div>
       <div class="home-card">
-        <div class="icon-badge" style="background:rgba(245,158,11,0.12); color:var(--gold);">📝</div>
+        <div class="icon-badge" style="background:rgba(245,158,11,0.12); color:var(--gold-text);">📝</div>
         <h3>Regular Tests</h3>
         <p>Frequent test papers with instant, transparent grading (MCQ + CQ).</p>
       </div>
       <div class="home-card">
-        <div class="icon-badge" style="background:rgba(6,182,212,0.12); color:var(--cyan);">📊</div>
+        <div class="icon-badge" style="background:rgba(6,182,212,0.12); color:var(--cyan-text);">📊</div>
         <h3>Progress Tracking</h3>
         <p>Live GPA, syllabus %, and a leaderboard — students always know where they stand.</p>
       </div>
@@ -116,31 +120,31 @@
     </div>
     <div class="home-grid-3">
       <div class="home-course-card">
-        <span class="home-course-tag" style="background:rgba(16,185,129,0.12); color:var(--green);">SSC</span>
+        <span class="home-course-tag" style="background:rgba(16,185,129,0.12); color:var(--green-text);">SSC</span>
         <h3>⚡ Physics</h3>
         <p>Core concepts built from the ground up, with regular problem practice.</p>
         <a class="home-course-link" href="#" onclick="showLoginFromHome(); return false;">Join this course →</a>
       </div>
       <div class="home-course-card">
-        <span class="home-course-tag" style="background:rgba(16,185,129,0.12); color:var(--green);">SSC</span>
+        <span class="home-course-tag" style="background:rgba(16,185,129,0.12); color:var(--green-text);">SSC</span>
         <h3>📐 Higher Mathematics</h3>
         <p>Step-by-step problem solving to build real exam confidence.</p>
         <a class="home-course-link" href="#" onclick="showLoginFromHome(); return false;">Join this course →</a>
       </div>
       <div class="home-course-card">
-        <span class="home-course-tag" style="background:rgba(245,158,11,0.12); color:var(--gold);">HSC</span>
+        <span class="home-course-tag" style="background:rgba(245,158,11,0.12); color:var(--gold-text);">HSC</span>
         <h3>⚡ Physics</h3>
         <p>Deeper theory and application, aligned with board exam patterns.</p>
         <a class="home-course-link" href="#" onclick="showLoginFromHome(); return false;">Join this course →</a>
       </div>
       <div class="home-course-card">
-        <span class="home-course-tag" style="background:rgba(245,158,11,0.12); color:var(--gold);">HSC</span>
+        <span class="home-course-tag" style="background:rgba(245,158,11,0.12); color:var(--gold-text);">HSC</span>
         <h3>⚗️ Chemistry</h3>
         <p>Organic, inorganic and physical chemistry — clearly explained.</p>
         <a class="home-course-link" href="#" onclick="showLoginFromHome(); return false;">Join this course →</a>
       </div>
       <div class="home-course-card">
-        <span class="home-course-tag" style="background:rgba(245,158,11,0.12); color:var(--gold);">HSC</span>
+        <span class="home-course-tag" style="background:rgba(245,158,11,0.12); color:var(--gold-text);">HSC</span>
         <h3>📐 Higher Mathematics</h3>
         <p>Calculus, algebra and geometry with heavy practice-paper focus.</p>
         <a class="home-course-link" href="#" onclick="showLoginFromHome(); return false;">Join this course →</a>
@@ -510,7 +514,7 @@
       </div>
       <div class="card" style="padding:16px 20px 10px;">
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <label style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px;">Filter Year</label>
+          <label for="pay-filter-year" style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px;">Filter Year</label>
           <select id="pay-filter-year" onchange="loadStudentPayments()" style="background:#f8f9ff; border:1px solid rgba(0,0,0,0.13); padding:8px 12px; color:var(--text); border-radius:var(--radius-sm); outline:none; font-family:var(--font); font-size:13px; min-width:110px;">
             <option value="">— All Years —</option>
             <option value="2026">2026</option>
@@ -539,7 +543,7 @@
       </div>
       <div class="card" style="padding:16px 20px 10px;">
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <label style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px;">Filter Year</label>
+          <label for="classdate-filter-year" style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px;">Filter Year</label>
           <select id="classdate-filter-year" onchange="loadStudentClassDates()" style="background:#f8f9ff; border:1px solid rgba(0,0,0,0.13); padding:8px 12px; color:var(--text); border-radius:var(--radius-sm); outline:none; font-family:var(--font); font-size:13px; min-width:110px;">
             <option value="">— All Years —</option>
             <option value="2026">2026</option>
@@ -586,9 +590,9 @@
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
           <div style="position:relative; flex:1; min-width:200px; max-width:340px;">
             <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:15px; pointer-events:none;">🔍</span>
-            <input type="text" id="notes-search-input" placeholder="Search notes..." oninput="filterStudentNotes()" style="width:100%; padding:10px 14px 10px 36px; border:1.5px solid rgba(234,88,12,0.14); border-radius:var(--radius-sm); background:#fff6ee; font-family:var(--font); font-size:13.5px; color:var(--text); outline:none; transition:border-color 0.2s;">
+            <input aria-label="Search notes..." type="text" id="notes-search-input" placeholder="Search notes..." oninput="filterStudentNotes()" style="width:100%; padding:10px 14px 10px 36px; border:1.5px solid rgba(234,88,12,0.14); border-radius:var(--radius-sm); background:#fff6ee; font-family:var(--font); font-size:13.5px; color:var(--text); outline:none; transition:border-color 0.2s;">
           </div>
-          <select id="notes-subject-filter" onchange="filterStudentNotes()" style="padding:10px 14px; border:1.5px solid rgba(234,88,12,0.14); border-radius:var(--radius-sm); background:#fff6ee; font-family:var(--font); font-size:13px; color:var(--text); outline:none;">
+          <select aria-label="Notes subject filter" id="notes-subject-filter" onchange="filterStudentNotes()" style="padding:10px 14px; border:1.5px solid rgba(234,88,12,0.14); border-radius:var(--radius-sm); background:#fff6ee; font-family:var(--font); font-size:13px; color:var(--text); outline:none;">
             <option value="all">All Subjects</option>
             <option value="Chemistry">⚗️ Chemistry</option>
             <option value="Physics">⚡ Physics</option>
@@ -596,7 +600,7 @@
             <option value="ICT">💻 ICT</option>
             <option value="Other">📦 Other</option>
           </select>
-          <select id="notes-group-filter" onchange="filterStudentNotes()" style="padding:10px 14px; border:1.5px solid rgba(234,88,12,0.14); border-radius:var(--radius-sm); background:#fff6ee; font-family:var(--font); font-size:13px; color:var(--text); outline:none;">
+          <select aria-label="Notes group filter" id="notes-group-filter" onchange="filterStudentNotes()" style="padding:10px 14px; border:1.5px solid rgba(234,88,12,0.14); border-radius:var(--radius-sm); background:#fff6ee; font-family:var(--font); font-size:13px; color:var(--text); outline:none;">
             <option value="all">All Groups</option>
             <option value="Science">🔬 Science</option>
             <option value="Science with Higher Math">📐 Science with Higher Math</option>
@@ -604,7 +608,7 @@
             <option value="Commerce">💼 Commerce</option>
             <option value="Other">📦 Other</option>
           </select>
-          <select id="notes-level-filter" onchange="filterStudentNotes()" style="padding:10px 14px; border:1.5px solid rgba(234,88,12,0.14); border-radius:var(--radius-sm); background:#fff6ee; font-family:var(--font); font-size:13px; color:var(--text); outline:none;">
+          <select aria-label="Notes level filter" id="notes-level-filter" onchange="filterStudentNotes()" style="padding:10px 14px; border:1.5px solid rgba(234,88,12,0.14); border-radius:var(--radius-sm); background:#fff6ee; font-family:var(--font); font-size:13px; color:var(--text); outline:none;">
             <option value="all">All Levels</option>
             <option value="SSC">SSC</option>
             <option value="HSC">HSC</option>
@@ -630,13 +634,13 @@
       </div>
       <div class="card">
         <div class="form-group" style="max-width:320px;">
-          <label>Exam Type</label>
+          <label for="gpa-exam-type">Exam Type</label>
           <input type="text" id="gpa-exam-type" placeholder="e.g. Class Test, Half Yearly, Final Exam">
         </div>
         <div id="gpa-courses-container"></div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; margin-bottom:20px;">
-          <button class="btn-sm" onclick="addCourseRow(false)" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);">➕ Add Subject</button>
-          <button class="btn-sm" onclick="addCourseRow(true)" style="background:rgba(167,139,250,0.1); border-color:rgba(167,139,250,0.3); color:var(--purple);">➕ Add Optional Subject</button>
+          <button class="btn-sm" onclick="addCourseRow(false)" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green-text);">➕ Add Subject</button>
+          <button class="btn-sm" onclick="addCourseRow(true)" style="background:rgba(167,139,250,0.1); border-color:rgba(167,139,250,0.3); color:var(--purple-text);">➕ Add Optional Subject</button>
         </div>
         <button class="btn-action" onclick="calculateGPA()">Calculate GPA</button>
         <div id="gpa-download-wrap" style="margin-top:16px;">
@@ -656,7 +660,7 @@
                 <div style="font-size:11px; color:var(--text-muted); font-weight:600;">GRADE</div>
               </div>
             </div>
-            <div id="gpa-fail-notice" style="display:none; margin-top:8px; font-size:12px; color:var(--red); font-weight:700;">⚠️ Failed in one or more subjects — overall result is F</div>
+            <div id="gpa-fail-notice" style="display:none; margin-top:8px; font-size:12px; color:var(--red-text); font-weight:700;">⚠️ Failed in one or more subjects — overall result is F</div>
           </div>
           <div class="table-wrap" id="gpa-resultsheet-wrap" style="display:none; margin-top:14px;">
             <table>
@@ -667,7 +671,7 @@
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
           <button class="btn-sm" style="background:rgba(79,142,247,0.1); border-color:rgba(79,142,247,0.3); color:var(--accent);" onclick="downloadMyGpaResult()">📥 Download PDF</button>
-          <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" onclick="saveMyGpaResult()">💾 Save to My Account</button>
+          <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green-text);" onclick="saveMyGpaResult()">💾 Save to My Account</button>
         </div>
       </div>
 
@@ -706,7 +710,7 @@
         </div>
         <div class="profile-info-item">
           <span class="profile-info-label">Student Level</span>
-          <span class="profile-info-value" id="p-level" style="color:var(--purple); font-weight:700;">—</span>
+          <span class="profile-info-value" id="p-level" style="color:var(--purple-text); font-weight:700;">—</span>
         </div>
         <div class="profile-info-item">
           <span class="profile-info-label">Group</span>
@@ -731,15 +735,15 @@
       <div class="card" style="max-width: 480px; margin-top: 0;">
         <div class="card-title">Change Password</div>
         <div class="form-group">
-          <label>Current Password</label>
+          <label for="cp-current">Current Password</label>
           <input type="password" id="cp-current" placeholder="Enter your current password">
         </div>
         <div class="form-group">
-          <label>New Password</label>
+          <label for="cp-new">New Password</label>
           <input type="password" id="cp-new" placeholder="Enter new password (min 4 chars)">
         </div>
         <div class="form-group">
-          <label>Confirm New Password</label>
+          <label for="cp-confirm">Confirm New Password</label>
           <input type="password" id="cp-confirm" placeholder="Re-enter new password">
         </div>
         <div id="cp-result" style="display:none; padding:11px 14px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:14px;"></div>
@@ -753,7 +757,7 @@
             <div style="font-size:14px; font-weight:700; color:var(--text);">Sign Out</div>
             <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">You will be returned to the login page.</div>
           </div>
-          <button onclick="handleLogout()" style="padding:10px 22px; background:rgba(239,68,68,0.1); border:1.5px solid rgba(239,68,68,0.3); color:var(--red); border-radius:var(--radius-sm); cursor:pointer; font-weight:700; font-size:13px; font-family:var(--font); transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.18)'" onmouseout="this.style.background='rgba(239,68,68,0.1)'">
+          <button onclick="handleLogout()" style="padding:10px 22px; background:rgba(239,68,68,0.1); border:1.5px solid rgba(239,68,68,0.3); color:var(--red-text); border-radius:var(--radius-sm); cursor:pointer; font-weight:700; font-size:13px; font-family:var(--font); transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.18)'" onmouseout="this.style.background='rgba(239,68,68,0.1)'">
             🚪 Logout
           </button>
         </div>
@@ -775,9 +779,9 @@
         </button>
         <div class="collapse-body" id="add-student-body">
         <div class="grid-2">
-          <div class="form-group"><label>Full Name</label><input type="text" id="new-student-name" placeholder="Enter student's name"></div>
+          <div class="form-group"><label for="new-student-name">Full Name</label><input type="text" id="new-student-name" placeholder="Enter student's name"></div>
           <div class="form-group">
-            <label>Batch (Year)</label>
+            <label for="new-student-batch">Batch (Year)</label>
             <select id="new-student-batch" onchange="generateNewStudentId()">
               <option value="22">2022</option><option value="23">2023</option>
               <option value="24">2024</option><option value="25">2025</option>
@@ -788,31 +792,31 @@
         </div>
         <div class="grid-2">
           <div class="form-group">
-            <label>Student ID <span style="color:var(--text-muted); font-weight:400;">(auto-generated)</span></label>
+            <label for="new-student-id">Student ID <span style="color:var(--text-muted); font-weight:400;">(auto-generated)</span></label>
             <input type="text" id="new-student-id" readonly style="background:#f4f5fa; font-family:var(--mono); font-weight:700; color:var(--accent); cursor:not-allowed;" placeholder="Select a batch above...">
           </div>
-          <div class="form-group"><label>Phone Number</label><input type="tel" id="new-student-phone" placeholder="01XXXXXXXXX"></div>
+          <div class="form-group"><label for="new-student-phone">Phone Number</label><input type="tel" id="new-student-phone" placeholder="01XXXXXXXXX"></div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>Email</label><input type="email" id="new-student-email" placeholder="student@lu.com"></div>
-          <div class="form-group"><label>Initial Password</label><input type="text" id="new-student-pass" placeholder="Set a password"></div>
+          <div class="form-group"><label for="new-student-email">Email</label><input type="email" id="new-student-email" placeholder="student@lu.com"></div>
+          <div class="form-group"><label for="new-student-pass">Initial Password</label><input type="text" id="new-student-pass" placeholder="Set a password"></div>
         </div>
         <div class="grid-2">
           <div class="form-group">
-            <label>Role</label>
+            <label for="new-student-role">Role</label>
             <select id="new-student-role">
               <option value="user">Student</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Student Status</label>
+            <label for="new-student-status">Student Status</label>
             <select id="new-student-status">
               <option value="Present">✅ Present Student</option>
               <option value="Former">🎓 Former Student</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Student Level</label>
+            <label for="new-student-level">Student Level</label>
             <select id="new-student-level" onchange="document.getElementById('new-student-hsc-result-wrap').style.display = this.value === 'HSC' ? '' : 'none';">
               <option value="">— Select Level —</option>
               <option value="SSC">SSC</option>
@@ -821,7 +825,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Student Group</label>
+            <label for="new-student-group">Student Group</label>
             <select id="new-student-group">
               <option value="">— Select Group —</option>
               <option value="Science">🔬 Science</option>
@@ -833,14 +837,14 @@
           </div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>Institution Name <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="new-student-institution" placeholder="Enter student's school or college name"></div>
-          <div class="form-group"><label>SSC Result <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="new-student-ssc-result" placeholder="e.g. GPA 5.00"></div>
+          <div class="form-group"><label for="new-student-institution">Institution Name <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="new-student-institution" placeholder="Enter student's school or college name"></div>
+          <div class="form-group"><label for="new-student-ssc-result">SSC Result <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="new-student-ssc-result" placeholder="e.g. GPA 5.00"></div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>Monthly Tuition Fee (৳) <span style="color:var(--text-muted); font-weight:400;">(admin only — hidden from student)</span></label><input type="number" id="new-student-fee" placeholder="e.g. 1500"></div>
+          <div class="form-group"><label for="new-student-fee">Monthly Tuition Fee (৳) <span style="color:var(--text-muted); font-weight:400;">(admin only — hidden from student)</span></label><input type="number" id="new-student-fee" placeholder="e.g. 1500"></div>
         </div>
         <div class="grid-2" id="new-student-hsc-result-wrap" style="display:none;">
-          <div class="form-group"><label>HSC Result <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="new-student-hsc-result" placeholder="e.g. GPA 5.00"></div>
+          <div class="form-group"><label for="new-student-hsc-result">HSC Result <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="new-student-hsc-result" placeholder="e.g. GPA 5.00"></div>
         </div>
         <button class="btn-action" onclick="adminAddStudent()">➕ Create Account</button>
               </div>
@@ -851,7 +855,7 @@
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
           <div class="card-title" style="margin-bottom:0;">All Registered Students</div>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <input type="text" id="user-search-input" placeholder="🔍 Search by ID or Name..." oninput="filterStudentCards()" style="padding:9px 14px; border:1px solid rgba(0,0,0,0.13); border-radius:var(--radius-sm); background:#f8f9ff; font-family:var(--font); font-size:13px; color:var(--text); outline:none; width:240px; transition:border-color 0.2s;">
+            <input aria-label="🔍 Search by ID or Name..." type="text" id="user-search-input" placeholder="🔍 Search by ID or Name..." oninput="filterStudentCards()" style="padding:9px 14px; border:1px solid rgba(0,0,0,0.13); border-radius:var(--radius-sm); background:#f8f9ff; font-family:var(--font); font-size:13px; color:var(--text); outline:none; width:240px; transition:border-color 0.2s;">
             <span id="user-count-badge" style="font-size:12px; color:var(--text-muted); white-space:nowrap; background:#f0f2ff; padding:5px 10px; border-radius:20px;"></span>
           </div>
         </div>
@@ -869,31 +873,31 @@
     <!-- STUDENT PROFILE MODAL -->
     <div id="student-profile-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(5px); z-index:2000; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closeStudentProfileModal()">
       <div style="background:var(--surface); border-radius:22px; border:1px solid var(--border-bright); padding:36px 32px; width:460px; max-width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.2); position:relative; max-height:90vh; overflow-y:auto;">
-        <button onclick="closeStudentProfileModal()" style="position:absolute; top:16px; right:16px; background:#eef0ff; border:none; border-radius:8px; width:32px; height:32px; cursor:pointer; font-size:16px; color:var(--text-muted);">✕</button>
+        <button aria-label="Close" onclick="closeStudentProfileModal()" style="position:absolute; top:16px; right:16px; background:#eef0ff; border:none; border-radius:8px; width:32px; height:32px; cursor:pointer; font-size:16px; color:var(--text-muted);">✕</button>
         <div style="display:flex; flex-direction:column; align-items:center; margin-bottom:24px;">
           <div id="sp-avatar" style="width:72px; height:72px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; color:#fff; margin-bottom:12px; background:linear-gradient(135deg,var(--accent),var(--cyan)); overflow:hidden;"></div>
           <div id="sp-name" style="font-size:20px; font-weight:800; letter-spacing:-0.4px;"></div>
           <div id="sp-role-badge" style="margin-top:6px;"></div>
           <div style="width:100%; margin-top:14px; background:#f8f9ff; border-radius:var(--radius-sm); padding:12px;">
             <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; text-align:center;">📷 Profile Picture</div>
-            <input type="file" id="sp-pic-file" accept="image/*" style="width:100%; font-size:12px; margin-bottom:6px;">
+            <input aria-label="Sp pic file" type="file" id="sp-pic-file" accept="image/*" style="width:100%; font-size:12px; margin-bottom:6px;">
             <div style="text-align:center; font-size:11px; color:var(--text-muted); margin:4px 0;">— or —</div>
-            <input type="text" id="sp-pic-drive-link" placeholder="Google Drive share link" style="width:100%; padding:8px 10px; font-size:12px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; box-sizing:border-box;">
-            <button class="btn-sm" style="width:100%; background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" id="sp-save-pic-btn">💾 Save Picture</button>
+            <input aria-label="Google Drive share link" type="text" id="sp-pic-drive-link" placeholder="Google Drive share link" style="width:100%; padding:8px 10px; font-size:12px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; box-sizing:border-box;">
+            <button class="btn-sm" style="width:100%; background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green-text);" id="sp-save-pic-btn">💾 Save Picture</button>
           </div>
         </div>
         <div style="background:#f8f9ff; border-radius:var(--radius); padding:18px; margin-bottom:16px;">
           <div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Student ID</span><span id="sp-id" style="font-family:var(--mono); color:var(--accent); font-weight:700; font-size:13px;"></span></div>
           <div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Email</span><span id="sp-email" style="font-size:13px;"></span></div>
-          <div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Level</span><span id="sp-level" style="font-size:13px; font-weight:700; color:var(--purple);"></span></div>
+          <div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Level</span><span id="sp-level" style="font-size:13px; font-weight:700; color:var(--purple-text);"></span></div>
           <div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Group</span><span id="sp-group" style="font-size:13px; font-weight:700; color:var(--accent);"></span></div>
           <div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Status</span><span id="sp-status" style="font-size:13px; font-weight:700;"></span></div>
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Phone</span><span style="display:flex; align-items:center; gap:8px;"><span id="sp-phone" style="font-size:13px; font-weight:700;"></span><button id="sp-edit-phone-btn" style="background:none; border:none; cursor:pointer; font-size:13px; color:var(--accent); padding:2px;" title="Edit phone">✏️</button></span></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Phone</span><span style="display:flex; align-items:center; gap:8px;"><span id="sp-phone" style="font-size:13px; font-weight:700;"></span><button aria-label="Edit phone number" id="sp-edit-phone-btn" style="background:none; border:none; cursor:pointer; font-size:13px; color:var(--accent); padding:2px;" title="Edit phone">✏️</button></span></div>
           <div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Institution</span><span id="sp-institution" style="font-size:13px; font-weight:700; text-align:right;"></span></div>
           <div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">SSC Result</span><span id="sp-ssc-result" style="font-size:13px; font-weight:700;"></span></div>
           <div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border);" id="sp-hsc-result-wrap"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">HSC Result</span><span id="sp-hsc-result" style="font-size:13px; font-weight:700;"></span></div>
           <div style="display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border);"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Password</span><span id="sp-pass" style="font-family:var(--mono); font-size:13px; color:var(--text-dim);">🔒 Secured (hashed)</span></div>
-          <div style="display:flex; justify-content:space-between; padding:9px 0;"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">💰 Monthly Fee <span style="font-weight:400; text-transform:none; letter-spacing:0;">(admin only)</span></span><span id="sp-fee" style="font-family:var(--mono); font-size:13px; font-weight:700; color:var(--green);"></span></div>
+          <div style="display:flex; justify-content:space-between; padding:9px 0;"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">💰 Monthly Fee <span style="font-weight:400; text-transform:none; letter-spacing:0;">(admin only)</span></span><span id="sp-fee" style="font-family:var(--mono); font-size:13px; font-weight:700; color:var(--green-text);"></span></div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:20px;">
           <div style="background:#f0f2ff; border-radius:var(--radius-sm); padding:12px; text-align:center;">
@@ -901,22 +905,22 @@
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Courses</div>
           </div>
           <div style="background:#f0f2ff; border-radius:var(--radius-sm); padding:12px; text-align:center;">
-            <div id="sp-payments" style="font-size:22px; font-weight:800; color:var(--green); font-family:var(--mono);">—</div>
+            <div id="sp-payments" style="font-size:22px; font-weight:800; color:var(--green-text); font-family:var(--mono);">—</div>
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Paid Months</div>
           </div>
           <div style="background:#f0f2ff; border-radius:var(--radius-sm); padding:12px; text-align:center;">
-            <div id="sp-homeworks" style="font-size:22px; font-weight:800; color:var(--gold); font-family:var(--mono);">—</div>
+            <div id="sp-homeworks" style="font-size:22px; font-weight:800; color:var(--gold-text); font-family:var(--mono);">—</div>
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Homeworks</div>
           </div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn-action" style="flex:1; margin-top:0;" id="sp-edit-btn">✏️ Edit Profile</button>
-          <button class="btn-action" style="flex:1; margin-top:0; background:#f0f2ff; color:var(--purple); box-shadow:none; border:1px solid rgba(167,139,250,0.3);" id="sp-edit-level-btn">🎓 Change Level</button>
-          <button class="btn-action" style="flex:1; margin-top:0; background:#f0fff8; color:var(--green); box-shadow:none; border:1px solid rgba(16,185,129,0.3);" id="sp-edit-group-btn">👥 Change Group</button>
-          <button class="btn-action" style="flex:1; margin-top:0; background:#fffbf0; color:var(--gold); box-shadow:none; border:1px solid rgba(245,158,11,0.3);" id="sp-edit-status-btn">🔄 Change Status</button>
-          <button class="btn-action" style="flex:1; margin-top:0; background:#f0fff4; color:var(--green); box-shadow:none; border:1px solid rgba(52,211,153,0.3);" id="sp-edit-fee-btn">💰 Change Fee</button>
+          <button class="btn-action" style="flex:1; margin-top:0; background:#f0f2ff; color:var(--purple-text); box-shadow:none; border:1px solid rgba(167,139,250,0.3);" id="sp-edit-level-btn">🎓 Change Level</button>
+          <button class="btn-action" style="flex:1; margin-top:0; background:#f0fff8; color:var(--green-text); box-shadow:none; border:1px solid rgba(16,185,129,0.3);" id="sp-edit-group-btn">👥 Change Group</button>
+          <button class="btn-action" style="flex:1; margin-top:0; background:#fffbf0; color:var(--gold-text); box-shadow:none; border:1px solid rgba(245,158,11,0.3);" id="sp-edit-status-btn">🔄 Change Status</button>
+          <button class="btn-action" style="flex:1; margin-top:0; background:#f0fff4; color:var(--green-text); box-shadow:none; border:1px solid rgba(52,211,153,0.3);" id="sp-edit-fee-btn">💰 Change Fee</button>
           <button class="btn-action" style="flex:1; margin-top:0; background:#eef2ff; color:var(--accent); box-shadow:none; border:1px solid rgba(99,102,241,0.3);" id="sp-reset-pass-btn">🔑 Reset Password</button>
-          <button id="sp-delete-btn" style="flex:1; padding:11px 20px; background:rgba(248,113,113,0.12); border:1px solid rgba(248,113,113,0.3); color:var(--red); border-radius:var(--radius-sm); cursor:pointer; font-weight:700; font-size:13px; font-family:var(--font);">🗑️ Delete Student</button>
+          <button id="sp-delete-btn" style="flex:1; padding:11px 20px; background:rgba(248,113,113,0.12); border:1px solid rgba(248,113,113,0.3); color:var(--red-text); border-radius:var(--radius-sm); cursor:pointer; font-weight:700; font-size:13px; font-family:var(--font);">🗑️ Delete Student</button>
         </div>
       </div>
     </div>
@@ -930,24 +934,24 @@
       <div class="admin-form-card">
         <div class="grid-2">
           <div class="form-group">
-            <label>Student ID</label>
+            <label for="routine-student-id">Student ID</label>
             <select id="routine-student-id" onchange="loadRoutinePreview(); fetchStudentName('routine-student-id','routine-student-name','routine-name-display')">
               <option value="">Select a student...</option>
             </select>
             <div id="routine-name-display" style="margin-top:5px; font-size:12px; color:var(--accent); font-weight:600; min-height:16px;"></div>
           </div>
-          <div class="form-group"><label>Student Name</label><input type="text" id="routine-student-name" placeholder="Enter student's name"></div>
+          <div class="form-group"><label for="routine-student-name">Student Name</label><input type="text" id="routine-student-name" placeholder="Enter student's name"></div>
         </div>
         <div class="grid-3">
           <div class="form-group">
-            <label>Day</label>
+            <label for="routine-day">Day</label>
             <select id="routine-day">
               <option>Saturday</option><option>Sunday</option><option>Monday</option>
               <option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option>
             </select>
           </div>
-          <div class="form-group"><label>Time</label><input type="text" id="routine-time" placeholder="e.g. 09:00 AM - 10:30 AM"></div>
-          <div class="form-group"><label>Subject</label><input type="text" id="routine-subject" placeholder="e.g. Structured Programming"></div>
+          <div class="form-group"><label for="routine-time">Time</label><input type="text" id="routine-time" placeholder="e.g. 09:00 AM - 10:30 AM"></div>
+          <div class="form-group"><label for="routine-subject">Subject</label><input type="text" id="routine-subject" placeholder="e.g. Structured Programming"></div>
         </div>
         <button class="btn-action" onclick="uploadRoutine()">Add to Routine</button>
       </div>
@@ -974,19 +978,19 @@
       <div class="admin-form-card">
         <div class="grid-2">
           <div class="form-group">
-            <label>Student ID</label>
+            <label for="exam-student-id">Student ID</label>
             <select id="exam-student-id" onchange="loadExamPreview(); fetchStudentName('exam-student-id','exam-student-name','exam-name-display')">
               <option value="">Select a student...</option>
             </select>
             <div id="exam-name-display" style="margin-top:5px; font-size:12px; color:var(--accent); font-weight:600; min-height:16px;"></div>
           </div>
-          <div class="form-group"><label>Student Name</label><input type="text" id="exam-student-name" placeholder="Enter student's name"></div>
+          <div class="form-group"><label for="exam-student-name">Student Name</label><input type="text" id="exam-student-name" placeholder="Enter student's name"></div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>Exam Date</label><input type="date" id="exam-date"></div>
-          <div class="form-group"><label>Subject</label><input type="text" id="exam-subject" placeholder="e.g. Structured Programming"></div>
+          <div class="form-group"><label for="exam-date">Exam Date</label><input type="date" id="exam-date"></div>
+          <div class="form-group"><label for="exam-subject">Subject</label><input type="text" id="exam-subject" placeholder="e.g. Structured Programming"></div>
         </div>
-        <div class="form-group"><label>Topics</label><textarea id="exam-topics" rows="3" placeholder="e.g. Loops, Arrays, Functions"></textarea></div>
+        <div class="form-group"><label for="exam-topics">Topics</label><textarea id="exam-topics" rows="3" placeholder="e.g. Loops, Arrays, Functions"></textarea></div>
         <button class="btn-action" onclick="uploadExam()">Add Exam</button>
       </div>
       <div class="card">
@@ -1018,7 +1022,7 @@
       <div class="admin-form-card">
         <div class="grid-2">
           <div class="form-group">
-            <label>Student ID</label>
+            <label for="syl-student-id">Student ID</label>
             <select id="syl-student-id" onchange="loadSyllabusPreview()">
               <option value="">Select a student...</option>
             </select>
@@ -1026,8 +1030,8 @@
         </div>
         <div class="card-title" style="margin-top:10px;">Add Subject</div>
         <div class="grid-2">
-          <div class="form-group"><label>Subject Name</label><input type="text" id="syl-subject-name" placeholder="e.g. Physics"></div>
-          <div class="form-group"><label>Total Chapters</label><input type="number" id="syl-total-chapters" min="1" placeholder="e.g. 20"></div>
+          <div class="form-group"><label for="syl-subject-name">Subject Name</label><input type="text" id="syl-subject-name" placeholder="e.g. Physics"></div>
+          <div class="form-group"><label for="syl-total-chapters">Total Chapters</label><input type="number" id="syl-total-chapters" min="1" placeholder="e.g. 20"></div>
         </div>
         <button class="btn-action" onclick="addSyllabusSubject()">Add Subject</button>
       </div>
@@ -1044,21 +1048,21 @@
         <div class="card-title" style="margin-bottom:10px;">Signature on Result PDF</div>
         <div class="grid-2">
           <div class="form-group" style="grid-column:span 2;">
-            <label>Signature Image (upload a file)</label>
+            <label for="tr-signature-file">Signature Image (upload a file)</label>
             <input type="file" id="tr-signature-file" accept="image/*">
           </div>
         </div>
         <div style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">Google Drive links don't work here — Drive blocks the cross-origin access needed to draw it into a PDF, so uploading the image file directly is the only reliable way. This signature will be added to the bottom of every student's downloaded Test Result PDF. Max 500 KB.</div>
         <div id="tr-signature-preview" style="display:none; margin-bottom:12px;">
-          <img id="tr-signature-preview-img" style="height:50px; object-fit:contain; border:1px solid var(--border); border-radius:8px; padding:6px; background:#fff;">
-          <button class="btn-sm" style="background:rgba(248,113,113,0.1); border-color:rgba(248,113,113,0.3); color:var(--red); margin-left:8px;" onclick="removeSignature()">🗑️ Remove</button>
+          <img alt="Signature preview" id="tr-signature-preview-img" style="height:50px; object-fit:contain; border:1px solid var(--border); border-radius:8px; padding:6px; background:#fff;">
+          <button class="btn-sm" style="background:rgba(248,113,113,0.1); border-color:rgba(248,113,113,0.3); color:var(--red-text); margin-left:8px;" onclick="removeSignature()">🗑️ Remove</button>
         </div>
-        <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" onclick="saveSignatureUrl()">💾 Save Signature</button>
+        <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green-text);" onclick="saveSignatureUrl()">💾 Save Signature</button>
       </div>
       <div class="admin-form-card">
         <div class="grid-2">
           <div class="form-group">
-            <label>Student ID</label>
+            <label for="tr-student-id">Student ID</label>
             <select id="tr-student-id" onchange="loadTestResultsPreview(); fetchStudentName('tr-student-id',null,'tr-name-display')">
               <option value="">Select a student...</option>
             </select>
@@ -1067,9 +1071,9 @@
         </div>
         <div class="card-title" style="margin-top:10px;">Add Test Result</div>
         <div class="grid-3">
-          <div class="form-group"><label>Subject Name</label><input type="text" id="tr-subject" placeholder="e.g. Physics"></div>
-          <div class="form-group"><label>Total Marks</label><input type="number" id="tr-total-marks" min="1" placeholder="e.g. 100"></div>
-          <div class="form-group"><label>Marks Obtained</label><input type="number" id="tr-obtained-marks" min="0" placeholder="e.g. 78"></div>
+          <div class="form-group"><label for="tr-subject">Subject Name</label><input type="text" id="tr-subject" placeholder="e.g. Physics"></div>
+          <div class="form-group"><label for="tr-total-marks">Total Marks</label><input type="number" id="tr-total-marks" min="1" placeholder="e.g. 100"></div>
+          <div class="form-group"><label for="tr-obtained-marks">Marks Obtained</label><input type="number" id="tr-obtained-marks" min="0" placeholder="e.g. 78"></div>
         </div>
         <div style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">Test No. auto-increments per subject (e.g. Physics Test 1, Test 2…). Grade and GPA are calculated from the percentage automatically.</div>
         <button class="btn-action" onclick="addTestResult()">Add Test Result</button>
@@ -1087,7 +1091,7 @@
       <div class="admin-form-card" style="margin-top:20px;">
         <div class="card-title" style="margin-bottom:6px;">Repair Edited Records</div>
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">If edited test results (or GPA approvals, homework feedback, syllabus edits) didn't apply and left blank "undefined" rows, run this once. It applies the edits that were lost and removes the broken leftovers.</div>
-        <button class="btn-sm" style="background:rgba(245,158,11,0.1); border-color:rgba(245,158,11,0.3); color:var(--gold);" onclick="repairCorruptedRecords()">🛠️ Run Repair</button>
+        <button class="btn-sm" style="background:rgba(245,158,11,0.1); border-color:rgba(245,158,11,0.3); color:var(--gold-text);" onclick="repairCorruptedRecords()">🛠️ Run Repair</button>
       </div>
     </section>
 
@@ -1100,7 +1104,7 @@
       <div class="admin-form-card">
         <div class="grid-2">
           <div class="form-group">
-            <label>Student ID</label>
+            <label for="gpaappr-student-id">Student ID</label>
             <select id="gpaappr-student-id" onchange="loadAdminGpaApprovals(); fetchStudentName('gpaappr-student-id',null,'gpaappr-name-display')">
               <option value="">Select a student...</option>
             </select>
@@ -1122,7 +1126,7 @@
           <div class="card-title" id="admin-gpaappr-detail-title" style="margin-bottom:0;">Result Sheet Detail</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;" id="admin-gpaappr-detail-actions">
             <button class="btn-sm" style="background:rgba(79,142,247,0.1); border-color:rgba(79,142,247,0.3); color:var(--accent);" onclick="editAdminGpaSheet()">✏️ Edit</button>
-            <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" onclick="downloadAdminGpaSheet()">📥 Download</button>
+            <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green-text);" onclick="downloadAdminGpaSheet()">📥 Download</button>
           </div>
         </div>
         <div id="admin-gpaappr-download-header" style="text-align:center; margin-bottom:14px; display:none; background:#fff; padding:14px; border-radius:var(--radius-sm);">
@@ -1148,44 +1152,44 @@
       <div class="admin-form-card">
         <div class="card-title" style="margin-bottom:10px;">Academy Logo</div>
         <div class="form-group">
-          <label>Logo Image (upload a file)</label>
+          <label for="logo-file">Logo Image (upload a file)</label>
           <input type="file" id="logo-file" accept="image/*">
         </div>
         <div style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">Replaces the 🎓 icon everywhere across the site (sidebar, login page, homepage). Square images work best. Max 500 KB.</div>
         <div id="logo-preview" style="display:none; margin-bottom:12px;">
-          <img id="logo-preview-img" style="height:50px; object-fit:contain; border:1px solid var(--border); border-radius:8px; padding:6px; background:#fff;">
-          <button class="btn-sm" style="background:rgba(248,113,113,0.1); border-color:rgba(248,113,113,0.3); color:var(--red); margin-left:8px;" onclick="removeAcademyLogo()">🗑️ Remove</button>
+          <img alt="Logo preview" id="logo-preview-img" style="height:50px; object-fit:contain; border:1px solid var(--border); border-radius:8px; padding:6px; background:#fff;">
+          <button class="btn-sm" style="background:rgba(248,113,113,0.1); border-color:rgba(248,113,113,0.3); color:var(--red-text); margin-left:8px;" onclick="removeAcademyLogo()">🗑️ Remove</button>
         </div>
-        <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" onclick="saveAcademyLogo()">💾 Save Logo</button>
+        <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green-text);" onclick="saveAcademyLogo()">💾 Save Logo</button>
       </div>
       <div class="admin-form-card">
         <div class="card-title" style="margin-bottom:10px;">Instructor Profile (shown on the homepage)</div>
         <div class="grid-2">
-          <div class="form-group"><label>Name</label><input type="text" id="ins-name" placeholder="e.g. Hridoy Dey"></div>
-          <div class="form-group"><label>Title</label><input type="text" id="ins-role" placeholder="e.g. Founder &amp; Instructor"></div>
+          <div class="form-group"><label for="ins-name">Name</label><input type="text" id="ins-name" placeholder="e.g. Hridoy Dey"></div>
+          <div class="form-group"><label for="ins-role">Title</label><input type="text" id="ins-role" placeholder="e.g. Founder &amp; Instructor"></div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>Academy</label><input type="text" id="ins-academy" placeholder="e.g. Skill Circle Academy"></div>
-          <div class="form-group"><label>Subjects</label><input type="text" id="ins-subjects" placeholder="e.g. Physics · Chemistry · Mathematics · ICT"></div>
+          <div class="form-group"><label for="ins-academy">Academy</label><input type="text" id="ins-academy" placeholder="e.g. Skill Circle Academy"></div>
+          <div class="form-group"><label for="ins-subjects">Subjects</label><input type="text" id="ins-subjects" placeholder="e.g. Physics · Chemistry · Mathematics · ICT"></div>
         </div>
         <div class="form-group">
-          <label>Photo — Google Drive share link</label>
+          <label for="ins-photo-link">Photo — Google Drive share link</label>
           <input type="text" id="ins-photo-link" placeholder="https://drive.google.com/file/d/…/view?usp=sharing">
         </div>
         <div style="font-size:11px; color:var(--text-muted); margin:-4px 0 12px;">In Google Drive: Share → General access → <b>Anyone with the link</b> (Viewer), then paste the link here. A portrait photo works best.</div>
         <div id="ins-photo-preview" class="home-instructor-photo" style="width:96px; height:120px; font-size:30px; margin-bottom:12px;"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" onclick="saveInstructorProfile()">💾 Save Profile</button>
-          <button class="btn-sm" style="background:rgba(248,113,113,0.1); border-color:rgba(248,113,113,0.3); color:var(--red);" onclick="removeInstructorPhoto()">🗑️ Remove Photo</button>
+          <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green-text);" onclick="saveInstructorProfile()">💾 Save Profile</button>
+          <button class="btn-sm" style="background:rgba(248,113,113,0.1); border-color:rgba(248,113,113,0.3); color:var(--red-text);" onclick="removeInstructorPhoto()">🗑️ Remove Photo</button>
         </div>
       </div>
       <div class="admin-form-card">
         <div class="form-group">
-          <label>Notice Title</label>
+          <label for="notice-title">Notice Title</label>
           <input type="text" id="notice-title" placeholder="e.g. Monthly Exam Schedule">
         </div>
         <div class="form-group">
-          <label>Details (Optional)</label>
+          <label for="notice-body">Details (Optional)</label>
           <input type="text" id="notice-body" placeholder="e.g. The monthly exam will be held on 28th August.">
         </div>
         <button class="btn-action" onclick="publishNotice()">📢 Publish Notice</button>
@@ -1211,14 +1215,14 @@
       <div class="admin-form-card">
         <div class="grid-3">
           <div class="form-group">
-            <label>Student ID</label>
+            <label for="pay-student-id">Student ID</label>
             <select id="pay-student-id" onchange="loadPaymentPreview(); fetchStudentName('pay-student-id',null,'pay-name-display')">
               <option value="">Select a student...</option>
             </select>
             <div id="pay-name-display" style="margin-top:5px; font-size:12px; color:var(--accent); font-weight:600; min-height:16px;"></div>
           </div>
           <div class="form-group">
-            <label>Select Year</label>
+            <label for="pay-year">Select Year</label>
             <select id="pay-year">
               <option value="2026">2026</option>
               <option value="2027">2027</option>
@@ -1228,7 +1232,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Select Month</label>
+            <label for="pay-month">Select Month</label>
             <select id="pay-month">
               <option>January</option><option>February</option><option>March</option><option>April</option>
               <option>May</option><option>June</option><option>July</option><option>August</option>
@@ -1236,13 +1240,13 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Status</label>
+            <label for="pay-status">Status</label>
             <select id="pay-status"><option value="Paid">Paid</option><option value="Pending">Pending</option><option value="Due">Due</option></select>
           </div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>Payment Date</label><input type="text" id="pay-date" placeholder="e.g. 05/06/2026"></div>
-          <div class="form-group"><label>Tuition Fee Amount (৳)</label><input type="number" id="pay-amount" placeholder="e.g. 3000" min="0"></div>
+          <div class="form-group"><label for="pay-date">Payment Date</label><input type="text" id="pay-date" placeholder="e.g. 05/06/2026"></div>
+          <div class="form-group"><label for="pay-amount">Tuition Fee Amount (৳)</label><input type="number" id="pay-amount" placeholder="e.g. 3000" min="0"></div>
         </div>
         <button class="btn-action" onclick="uploadPayment()">Update Payment Info</button>
       </div>
@@ -1266,14 +1270,14 @@
       <div class="admin-form-card">
         <div class="grid-3">
           <div class="form-group">
-            <label>Student ID</label>
+            <label for="class-student-id">Student ID</label>
             <select id="class-student-id" onchange="loadClassDatesPreview(); fetchStudentName('class-student-id',null,'class-name-display'); loadExistingMonthDates()">
               <option value="">Select a student...</option>
             </select>
             <div id="class-name-display" style="margin-top:5px; font-size:12px; color:var(--accent); font-weight:600; min-height:16px;"></div>
           </div>
           <div class="form-group">
-            <label>Select Year</label>
+            <label for="class-year">Select Year</label>
             <select id="class-year" onchange="loadExistingMonthDates()">
               <option value="2026">2026</option><option value="2027">2027</option>
               <option value="2028">2028</option><option value="2029">2029</option>
@@ -1281,7 +1285,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Select Month</label>
+            <label for="class-month">Select Month</label>
             <select id="class-month" onchange="loadExistingMonthDates()">
               <option>January</option><option>February</option><option>March</option><option>April</option>
               <option>May</option><option>June</option><option>July</option><option>August</option>
@@ -1292,7 +1296,7 @@
 
         <!-- Date picker row -->
         <div class="form-group">
-          <label>Add Class Date</label>
+          <label for="class-date-picker">Add Class Date</label>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <input type="date" id="class-date-picker" style="flex:1; min-width:160px; max-width:220px; background:#fff6ee; border:1.5px solid rgba(234,88,12,0.14); padding:11px 14px; color:var(--text); border-radius:var(--radius-sm); outline:none; font-family:var(--font); font-size:14px;">
             <button onclick="addClassDate()" style="padding:11px 20px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none; color:#fff; border-radius:var(--radius-sm); cursor:pointer; font-weight:700; font-size:13px; font-family:var(--font); box-shadow:0 3px 10px rgba(99,102,241,0.3); white-space:nowrap;">+ Add Date</button>
@@ -1308,7 +1312,7 @@
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
           <button class="btn-action" onclick="uploadClassDates()" style="margin-top:0;">💾 Save Class Dates</button>
           <button class="btn-action" style="margin-top:0; background:linear-gradient(135deg,#10b981,#059669);" onclick="manualEmailCheck()">📧 Check & Send Email</button>
-          <span id="class-email-sent-badge" style="display:none; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; background:rgba(16,185,129,0.1); color:var(--green); border:1px solid rgba(16,185,129,0.2);">✅ Email Sent (for selected month)</span>
+          <span id="class-email-sent-badge" style="display:none; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; background:rgba(16,185,129,0.1); color:var(--green-text); border:1px solid rgba(16,185,129,0.2);">✅ Email Sent (for selected month)</span>
         </div>
       </div>
 
@@ -1332,20 +1336,20 @@
       <div class="admin-form-card">
         <div class="grid-2">
           <div class="form-group">
-            <label>Student ID</label>
+            <label for="hw-student-id">Student ID</label>
             <select id="hw-student-id" onchange="loadHomeworkPreview(); fetchStudentName('hw-student-id',null,'hw-name-display')">
               <option value="">Select a student...</option>
             </select>
             <div id="hw-name-display" style="margin-top:5px; font-size:12px; color:var(--accent); font-weight:600; min-height:16px;"></div>
           </div>
-          <div class="form-group"><label>Course Code</label><input type="text" id="hw-code" placeholder="e.g. CSE-1212"></div>
+          <div class="form-group"><label for="hw-code">Course Code</label><input type="text" id="hw-code" placeholder="e.g. CSE-1212"></div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>Homework Description</label><input type="text" id="hw-desc" placeholder="Complete assignment 1"></div>
-          <div class="form-group"><label>Deadline</label><input type="date" id="hw-deadline"></div>
+          <div class="form-group"><label for="hw-desc">Homework Description</label><input type="text" id="hw-desc" placeholder="Complete assignment 1"></div>
+          <div class="form-group"><label for="hw-deadline">Deadline</label><input type="date" id="hw-deadline"></div>
         </div>
         <div class="form-group">
-          <label>Attach File (Optional — PDF/Image, max 2MB)</label>
+          <label for="hw-file">Attach File (Optional — PDF/Image, max 2MB)</label>
           <input type="file" id="hw-file" accept=".pdf,image/*" style="width:100%; background:#f8f9ff; border:1px solid rgba(0,0,0,0.13); border-radius:var(--radius-sm); padding:10px 14px; font-family:var(--font); font-size:13.5px; color:var(--text); outline:none; cursor:pointer;">
           <div id="hw-file-hint" style="font-size:11px; color:var(--text-muted); margin-top:4px;">File will be stored; students can download it from their Homework section.</div>
         </div>
@@ -1373,11 +1377,11 @@
       <div class="admin-form-card">
         <div class="grid-3">
           <div class="form-group">
-            <label>Topic / Note Title</label>
+            <label for="note-title">Topic / Note Title</label>
             <input type="text" id="note-title" placeholder="e.g. Lecture 1 — Matrix Input">
           </div>
           <div class="form-group">
-            <label>Subject</label>
+            <label for="note-subject">Subject</label>
             <select id="note-subject">
               <option value="Chemistry">⚗️ Chemistry</option>
               <option value="Physics">⚡ Physics</option>
@@ -1387,7 +1391,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Student Group</label>
+            <label for="note-group">Student Group</label>
             <select id="note-group">
               <option value="All">All Groups</option>
               <option value="Science">🔬 Science</option>
@@ -1398,11 +1402,11 @@
             </select>
           </div>
           <div class="form-group">
-            <label>File Name / URL Path</label>
+            <label for="note-path">File Name / URL Path</label>
             <input type="text" id="note-path" placeholder="https://drive.google.com/...">
           </div>
           <div class="form-group">
-            <label>Student Level</label>
+            <label for="note-level">Student Level</label>
             <select id="note-level">
               <option value="All">All Levels</option>
               <option value="SSC">SSC</option>
@@ -1452,9 +1456,9 @@
       </div>
       <div class="admin-form-card" style="max-width:500px;">
         <div class="card-title" style="margin-bottom:20px;">Current Active Key</div>
-        <div id="current-secret-display" style="background:#f0f2ff; border:1px solid var(--border-bright); border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:20px; font-family:var(--mono); color:var(--gold); font-size:16px; font-weight:700; letter-spacing:2px; word-break:break-all;">Loading...</div>
+        <div id="current-secret-display" style="background:#f0f2ff; border:1px solid var(--border-bright); border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:20px; font-family:var(--mono); color:var(--gold-text); font-size:16px; font-weight:700; letter-spacing:2px; word-break:break-all;">Loading...</div>
         <div class="form-group">
-          <label>Set New Secret Key</label>
+          <label for="new-secret-key-input">Set New Secret Key</label>
           <input type="text" id="new-secret-key-input" placeholder="e.g. SKA-2026-XYZ">
           <div style="font-size:11px; color:var(--text-muted); margin-top:5px;">Share this key privately with each student. They'll need it to register.</div>
         </div>
@@ -1470,7 +1474,7 @@
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:18px;">Only IDs in this list can be used to create a new account. Students pick from this list at signup.</div>
         <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:14px;">
           <div class="form-group" style="margin-bottom:0; flex:1; min-width:140px;">
-            <label>Add Student ID</label>
+            <label for="approved-id-input">Add Student ID</label>
             <input type="text" id="approved-id-input" placeholder="e.g. 2024101" onkeydown="if(event.key==='Enter')addApprovedId()">
           </div>
           <button class="btn-action" style="margin-top:0; white-space:nowrap;" onclick="addApprovedId()">➕ Add ID</button>
@@ -1488,7 +1492,7 @@
 
       <div class="admin-form-card" style="background:linear-gradient(135deg,rgba(167,139,250,0.06),rgba(79,142,247,0.04)); border-color:rgba(167,139,250,0.18);">
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <label style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px;">Filter Year</label>
+          <label for="summary-filter-year" style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px;">Filter Year</label>
           <select id="summary-filter-year" onchange="loadFinancialSummary()" style="background:#f8f9ff; border:1px solid rgba(0,0,0,0.13); padding:8px 12px; color:var(--text); border-radius:var(--radius-sm); outline:none; font-family:var(--font); font-size:13px; min-width:130px;">
             <option value="">— All Years —</option>
             <option value="2026">2026</option>
@@ -1497,7 +1501,7 @@
             <option value="2029">2029</option>
             <option value="2030">2030</option>
           </select>
-          <label style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px;">Filter Month</label>
+          <label for="summary-filter-month" style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px;">Filter Month</label>
           <select id="summary-filter-month" onchange="loadFinancialSummary()" style="background:#f8f9ff; border:1px solid rgba(0,0,0,0.13); padding:8px 12px; color:var(--text); border-radius:var(--radius-sm); outline:none; font-family:var(--font); font-size:13px; min-width:130px;">
             <option value="">— All Months —</option>
             <option value="January">January</option><option value="February">February</option>
@@ -1514,20 +1518,20 @@
       <!-- Top-level totals -->
       <div class="grid-4" style="margin-bottom:16px;">
         <div style="background:linear-gradient(135deg,rgba(52,211,153,0.13),rgba(52,211,153,0.05));border:1px solid rgba(52,211,153,0.28);border-radius:var(--radius);padding:22px 16px;text-align:center;">
-          <div id="summary-total-income" style="font-size:24px;font-weight:800;color:var(--green);font-family:var(--mono);">৳0</div>
+          <div id="summary-total-income" style="font-size:24px;font-weight:800;color:var(--green-text);font-family:var(--mono);">৳0</div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Total Income</div>
           <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">(Tuition + Other)</div>
         </div>
         <div style="background:linear-gradient(135deg,rgba(52,211,153,0.07),rgba(52,211,153,0.02));border:1px solid rgba(52,211,153,0.18);border-radius:var(--radius);padding:22px 16px;text-align:center;">
-          <div id="summary-other-income" style="font-size:24px;font-weight:800;color:var(--green);font-family:var(--mono);opacity:0.8;">৳0</div>
+          <div id="summary-other-income" style="font-size:24px;font-weight:800;color:var(--green-text);font-family:var(--mono);opacity:0.8;">৳0</div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Other Income</div>
         </div>
         <div style="background:linear-gradient(135deg,rgba(248,113,113,0.13),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.28);border-radius:var(--radius);padding:22px 16px;text-align:center;">
-          <div id="summary-total-expense" style="font-size:24px;font-weight:800;color:var(--red);font-family:var(--mono);">৳0</div>
+          <div id="summary-total-expense" style="font-size:24px;font-weight:800;color:var(--red-text);font-family:var(--mono);">৳0</div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Total Expenses</div>
         </div>
         <div style="background:linear-gradient(135deg,rgba(167,139,250,0.13),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.28);border-radius:var(--radius);padding:22px 16px;text-align:center;">
-          <div id="summary-total-saving" style="font-size:24px;font-weight:800;color:var(--purple);font-family:var(--mono);">৳0</div>
+          <div id="summary-total-saving" style="font-size:24px;font-weight:800;color:var(--purple-text);font-family:var(--mono);">৳0</div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Total Saving</div>
         </div>
       </div>
@@ -1537,18 +1541,18 @@
           <div style="font-size:11px;color:var(--text-muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Net Balance</div>
         </div>
         <div style="background:linear-gradient(135deg,rgba(251,191,36,0.12),rgba(251,191,36,0.05));border:1px solid rgba(251,191,36,0.25);border-radius:var(--radius);padding:22px 16px;text-align:center;">
-          <div id="summary-due-amount" style="font-size:24px;font-weight:800;color:var(--gold);font-family:var(--mono);">৳0</div>
+          <div id="summary-due-amount" style="font-size:24px;font-weight:800;color:var(--gold-text);font-family:var(--mono);">৳0</div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Total Due</div>
         </div>
         <div style="background:linear-gradient(135deg,rgba(248,113,113,0.12),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.25);border-radius:var(--radius);padding:22px 16px;text-align:center;">
-          <div id="summary-pending-amount" style="font-size:24px;font-weight:800;color:var(--red);font-family:var(--mono);">৳0</div>
+          <div id="summary-pending-amount" style="font-size:24px;font-weight:800;color:var(--red-text);font-family:var(--mono);">৳0</div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Total Pending</div>
         </div>
       </div>
 
       <!-- Approximate Monthly Income (from per-student tuition fee) -->
       <div style="background:linear-gradient(135deg,rgba(6,182,212,0.13),rgba(6,182,212,0.05));border:1px solid rgba(6,182,212,0.28);border-radius:var(--radius);padding:22px 16px;text-align:center;margin-bottom:20px;">
-        <div id="summary-approx-income" style="font-size:26px;font-weight:800;color:var(--cyan);font-family:var(--mono);">৳0</div>
+        <div id="summary-approx-income" style="font-size:26px;font-weight:800;color:var(--cyan-text);font-family:var(--mono);">৳0</div>
         <div style="font-size:11px;color:var(--text-muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">💡 Approximate Monthly Income</div>
         <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Sum of monthly tuition fee for all Present students (admin-set, estimate only)</div>
       </div>
@@ -1588,11 +1592,11 @@
 <div id="edit-modal" class="modal">
   <div class="modal-content">
     <div class="modal-title" id="modal-title">Edit Profile</div>
-    <div class="form-group"><label>Full Name</label><input type="text" id="edit-name" placeholder="Enter your name"></div>
-    <div class="form-group"><label>Email</label><input type="text" id="edit-email"></div>
-    <div class="form-group"><label>Institution Name <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="edit-institution" placeholder="Enter your school or college name"></div>
-    <div class="form-group"><label>SSC Result <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="edit-ssc-result" placeholder="e.g. GPA 5.00"></div>
-    <div class="form-group" id="edit-hsc-result-wrap" style="display:none;"><label>HSC Result <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="edit-hsc-result" placeholder="e.g. GPA 5.00"></div>
+    <div class="form-group"><label for="edit-name">Full Name</label><input type="text" id="edit-name" placeholder="Enter your name"></div>
+    <div class="form-group"><label for="edit-email">Email</label><input type="text" id="edit-email"></div>
+    <div class="form-group"><label for="edit-institution">Institution Name <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="edit-institution" placeholder="Enter your school or college name"></div>
+    <div class="form-group"><label for="edit-ssc-result">SSC Result <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="edit-ssc-result" placeholder="e.g. GPA 5.00"></div>
+    <div class="form-group" id="edit-hsc-result-wrap" style="display:none;"><label for="edit-hsc-result">HSC Result <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label><input type="text" id="edit-hsc-result" placeholder="e.g. GPA 5.00"></div>
     <div class="modal-actions">
       <button class="btn-action" onclick="saveProfile()">Save Changes</button>
       <button class="btn-cancel" onclick="closeModal()">Cancel</button>
@@ -1603,13 +1607,13 @@
 <!-- EDIT CLASS DATES MODAL -->
 <div id="edit-classdate-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); z-index:3000; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closeClassDateEditModal()">
   <div style="background:var(--surface); border-radius:20px; border:1px solid var(--border-bright); padding:32px 28px; width:420px; max-width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.18); position:relative;">
-    <button onclick="closeClassDateEditModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
+    <button aria-label="Close" onclick="closeClassDateEditModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
     <div style="font-size:17px;font-weight:800;margin-bottom:20px;letter-spacing:-0.3px;">✏️ Edit Class Dates</div>
     <input type="hidden" id="ecd-student-id">
     <input type="hidden" id="ecd-old-key">
     <div class="grid-2">
       <div class="form-group">
-        <label>Year</label>
+        <label for="ecd-year">Year</label>
         <select id="ecd-year">
           <option value="2026">2026</option>
           <option value="2027">2027</option>
@@ -1619,7 +1623,7 @@
         </select>
       </div>
       <div class="form-group">
-        <label>Month</label>
+        <label for="ecd-month">Month</label>
         <select id="ecd-month">
           <option>January</option><option>February</option><option>March</option><option>April</option>
           <option>May</option><option>June</option><option>July</option><option>August</option>
@@ -1628,7 +1632,7 @@
       </div>
     </div>
     <div class="form-group">
-      <label>Class Dates (Comma Separated)</label>
+      <label for="ecd-dates">Class Dates (Comma Separated)</label>
       <input type="text" id="ecd-dates" placeholder="e.g. 01/06, 03/06, 05/06">
     </div>
     <div style="display:flex;gap:10px;margin-top:4px;">
@@ -1640,23 +1644,23 @@
 <!-- EDIT ROUTINE MODAL -->
 <div id="edit-routine-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); z-index:3000; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closeRoutineEditModal()">
   <div style="background:var(--surface); border-radius:20px; border:1px solid var(--border-bright); padding:32px 28px; width:420px; max-width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.18); position:relative;">
-    <button onclick="closeRoutineEditModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
+    <button aria-label="Close" onclick="closeRoutineEditModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
     <div style="font-size:17px;font-weight:800;margin-bottom:20px;letter-spacing:-0.3px;">✏️ Edit Routine Entry</div>
     <input type="hidden" id="er-routine-student-id">
     <input type="hidden" id="er-routine-key">
     <div class="form-group">
-      <label>Day</label>
+      <label for="er-routine-day">Day</label>
       <select id="er-routine-day">
         <option>Saturday</option><option>Sunday</option><option>Monday</option>
         <option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option>
       </select>
     </div>
     <div class="form-group">
-      <label>Time</label>
+      <label for="er-routine-time">Time</label>
       <input type="text" id="er-routine-time" placeholder="e.g. 09:00 AM - 10:30 AM">
     </div>
     <div class="form-group">
-      <label>Subject</label>
+      <label for="er-routine-subject">Subject</label>
       <input type="text" id="er-routine-subject" placeholder="e.g. Structured Programming">
     </div>
     <div style="display:flex;gap:10px;margin-top:4px;">
@@ -1669,20 +1673,20 @@
 <!-- EDIT EXAM MODAL -->
 <div id="edit-exam-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); z-index:3000; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closeExamEditModal()">
   <div style="background:var(--surface); border-radius:20px; border:1px solid var(--border-bright); padding:32px 28px; width:420px; max-width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.18); position:relative;">
-    <button onclick="closeExamEditModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
+    <button aria-label="Close" onclick="closeExamEditModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
     <div style="font-size:17px;font-weight:800;margin-bottom:20px;letter-spacing:-0.3px;">✏️ Edit Exam Entry</div>
     <input type="hidden" id="er-exam-student-id">
     <input type="hidden" id="er-exam-key">
     <div class="form-group">
-      <label>Exam Date</label>
+      <label for="er-exam-date">Exam Date</label>
       <input type="date" id="er-exam-date">
     </div>
     <div class="form-group">
-      <label>Subject</label>
+      <label for="er-exam-subject">Subject</label>
       <input type="text" id="er-exam-subject" placeholder="e.g. Structured Programming">
     </div>
     <div class="form-group">
-      <label>Topics</label>
+      <label for="er-exam-topics">Topics</label>
       <textarea id="er-exam-topics" rows="3" placeholder="e.g. Loops, Arrays, Functions"></textarea>
     </div>
     <div style="display:flex;gap:10px;margin-top:4px;">
@@ -1694,13 +1698,13 @@
 
 <div id="edit-payment-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); z-index:3000; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closePaymentEditModal()">
   <div style="background:var(--surface); border-radius:20px; border:1px solid var(--border-bright); padding:32px 28px; width:420px; max-width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.18); position:relative;">
-    <button onclick="closePaymentEditModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
+    <button aria-label="Close" onclick="closePaymentEditModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
     <div style="font-size:17px;font-weight:800;margin-bottom:20px;letter-spacing:-0.3px;">✏️ Edit Payment Record</div>
     <input type="hidden" id="ep-student-id">
     <input type="hidden" id="ep-old-key">
     <div class="grid-2">
       <div class="form-group">
-        <label>Year</label>
+        <label for="ep-year">Year</label>
         <select id="ep-year">
           <option value="2026">2026</option>
           <option value="2027">2027</option>
@@ -1710,7 +1714,7 @@
         </select>
       </div>
       <div class="form-group">
-        <label>Month</label>
+        <label for="ep-month">Month</label>
         <select id="ep-month">
           <option>January</option><option>February</option><option>March</option><option>April</option>
           <option>May</option><option>June</option><option>July</option><option>August</option>
@@ -1719,15 +1723,15 @@
       </div>
     </div>
     <div class="form-group">
-      <label>Payment Date</label>
+      <label for="ep-date">Payment Date</label>
       <input type="text" id="ep-date" placeholder="e.g. 05/06/2026">
     </div>
     <div class="form-group">
-      <label>Tuition Fee Amount (৳)</label>
+      <label for="ep-amount">Tuition Fee Amount (৳)</label>
       <input type="number" id="ep-amount" placeholder="e.g. 3000" min="0">
     </div>
     <div class="form-group">
-      <label>Status</label>
+      <label for="ep-status">Status</label>
       <select id="ep-status">
         <option value="Paid">Paid</option>
         <option value="Pending">Pending</option>
@@ -1741,11 +1745,11 @@
   </div>
 </div>
 
-<script defer src="app.js"></script>
+<script defer src="app.js?v=20261231"></script>
 <!-- QUICK SELECT MODAL (Level / Group / Status) -->
 <div id="quick-select-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); z-index:3500; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closeQuickSelectModal()">
   <div style="background:var(--surface); border-radius:20px; border:1px solid var(--border-bright); padding:28px 26px; width:380px; max-width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.18); position:relative;">
-    <button onclick="closeQuickSelectModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
+    <button aria-label="Close" onclick="closeQuickSelectModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
     <div id="qs-title" style="font-size:17px;font-weight:800;margin-bottom:18px;letter-spacing:-0.3px;"></div>
     <div id="qs-options" style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;"></div>
     <div style="display:flex;gap:10px;">
@@ -1758,21 +1762,21 @@
 <!-- EDIT TEST RESULT MODAL -->
 <div id="edit-testresult-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); z-index:3000; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closeTestResultEditModal()">
   <div style="background:var(--surface); border-radius:20px; border:1px solid var(--border-bright); padding:32px 28px; width:420px; max-width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.18); position:relative;">
-    <button onclick="closeTestResultEditModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
+    <button aria-label="Close" onclick="closeTestResultEditModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
     <div style="font-size:17px;font-weight:800;margin-bottom:20px;letter-spacing:-0.3px;">✏️ Edit Test Result</div>
     <input type="hidden" id="etr-sid">
     <input type="hidden" id="etr-key">
     <div class="form-group">
-      <label>Subject Name</label>
+      <label for="etr-subject">Subject Name</label>
       <input type="text" id="etr-subject" placeholder="e.g. Physics">
     </div>
     <div class="grid-2">
       <div class="form-group">
-        <label>Total Marks</label>
+        <label for="etr-total-marks">Total Marks</label>
         <input type="number" id="etr-total-marks" min="1" placeholder="e.g. 100">
       </div>
       <div class="form-group">
-        <label>Marks Obtained</label>
+        <label for="etr-obtained-marks">Marks Obtained</label>
         <input type="number" id="etr-obtained-marks" min="0" placeholder="e.g. 78">
       </div>
     </div>
@@ -1787,12 +1791,12 @@
 <!-- HOMEWORK FEEDBACK MODAL -->
 <div id="edit-hwfeedback-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); z-index:3000; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closeHwFeedbackModal()">
   <div style="background:var(--surface); border-radius:20px; border:1px solid var(--border-bright); padding:32px 28px; width:420px; max-width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.18); position:relative;">
-    <button onclick="closeHwFeedbackModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
+    <button aria-label="Close" onclick="closeHwFeedbackModal()" style="position:absolute;top:14px;right:14px;background:#eef0ff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
     <div style="font-size:17px;font-weight:800;margin-bottom:20px;letter-spacing:-0.3px;">⭐ Homework Feedback</div>
     <input type="hidden" id="hwf-sid">
     <input type="hidden" id="hwf-key">
     <div class="form-group">
-      <label>Satisfaction Level</label>
+      <label for="hwf-satisfaction">Satisfaction Level</label>
       <select id="hwf-satisfaction">
         <option value="">— Not set —</option>
         <option value="Excellent">⭐ Excellent</option>
@@ -1803,7 +1807,7 @@
       </select>
     </div>
     <div class="form-group">
-      <label>Remark (Optional)</label>
+      <label for="hwf-remark">Remark (Optional)</label>
       <input type="text" id="hwf-remark" placeholder="e.g. Good effort, work on part 2">
     </div>
     <div style="display:flex;gap:10px;margin-top:4px;">
@@ -1820,7 +1824,7 @@
       <div id="note-preview-title" style="font-size:15px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:10px;">📄 Preview</div>
       <div style="display:flex; gap:8px; flex-shrink:0;">
         <a id="note-preview-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-sm" style="background:rgba(79,142,247,0.1); border-color:rgba(79,142,247,0.3); color:var(--accent); text-decoration:none;">↗️ Open in Drive</a>
-        <button onclick="closeNotePreviewModal()" style="background:#eef0ff;border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
+        <button aria-label="Close" onclick="closeNotePreviewModal()" style="background:#eef0ff;border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
       </div>
     </div>
     <iframe id="note-preview-iframe" src="" style="flex:1; width:100%; border:none; background:#f4f5fa;" allow="autoplay"></iframe>
@@ -1832,7 +1836,7 @@
   <div style="background:var(--surface); border-radius:16px; border:1px solid var(--border-bright); width:100%; max-width:600px; max-height:88vh; box-shadow:0 20px 60px rgba(0,0,0,0.3); display:flex; flex-direction:column; overflow:hidden;">
     <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--border); flex-shrink:0;">
       <div id="leaderboard-detail-title" style="font-size:16px; font-weight:800;">📝 Test Results</div>
-      <button onclick="closeLeaderboardDetailModal()" style="background:#eef0ff;border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
+      <button aria-label="Close" onclick="closeLeaderboardDetailModal()" style="background:#eef0ff;border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px;color:var(--text-muted);">✕</button>
     </div>
     <div style="overflow-y:auto; padding:20px;">
       <div id="leaderboard-detail-summary" style="text-align:center; padding:16px; background:#f4f5fa; border-radius:var(--radius-sm); margin-bottom:16px;"></div>

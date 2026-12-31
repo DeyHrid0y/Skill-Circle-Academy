@@ -534,7 +534,7 @@ window.addEventListener('DOMContentLoaded', function() {
     document.getElementById('login-page').style.display = 'none';
     document.getElementById('portal-page').style.display = 'block';
     if(currentSession.role === 'admin') {
-      window.adminBackfillSecurity().then(() => window.adminRemovePasswordHashes()).then(() => window.refreshPublicStats());
+      window.adminBackfillSecurity().then(() => window.adminRemovePasswordHashes()).then(() => window.adminMigrateGpaApprovals()).then(() => window.refreshPublicStats());
       document.getElementById('menu-admin').classList.remove('hidden');
       document.getElementById('menu-user').classList.add('hidden');
       document.getElementById('sidebar-logout-footer').style.display = '';
@@ -677,6 +677,73 @@ window.addEventListener('DOMContentLoaded', function() {
       localStorage.setItem('scPassHashesRemoved', '1');
       console.log(`Password hashes removed from ${n} profile(s).`);
     } catch(e) { console.warn('adminRemovePasswordHashes failed:', e); }
+  };
+
+  // ── Heavy download libraries (html2canvas, jsPDF) are loaded only when someone actually downloads ──
+  const _scriptLoads = {};
+  function loadScriptOnce(src, isReady) {
+    if(isReady()) return Promise.resolve(true);
+    if(_scriptLoads[src]) return _scriptLoads[src];
+    _scriptLoads[src] = new Promise(resolve => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.onload = () => resolve(isReady());
+      el.onerror = () => { delete _scriptLoads[src]; resolve(false); };
+      document.head.appendChild(el);
+    });
+    return _scriptLoads[src];
+  }
+  function ensureHtml2Canvas() {
+    return loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+      () => typeof html2canvas !== 'undefined');
+  }
+  async function ensurePdfTools() {
+    if(!(await ensureHtml2Canvas())) return false;
+    return loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+      () => typeof window.jspdf !== 'undefined');
+  }
+
+  // ── GPA approvals: kept in gpaApprovals/{studentId}, which only the admin can write.
+  // A sheet counts as approved only if the stored fingerprint matches the sheet's current content,
+  // so a student can neither approve their own sheet nor change an approved one.
+  async function gpaFingerprint(sheet) {
+    const stable = v => Array.isArray(v) ? v.map(stable)
+      : (v && typeof v === 'object') ? Object.fromEntries(Object.keys(v).sort().map(k => [k, stable(v[k])]))
+      : v;
+    const core = {
+      examType: sheet.examType || '', subjects: sheet.subjects || [],
+      overallGpa: sheet.overallGpa, overallGrade: sheet.overallGrade || '',
+      failed: !!sheet.failed, savedAt: sheet.savedAt || ''
+    };
+    return sha256Hex(JSON.stringify(stable(core)));
+  }
+
+  async function applyGpaApprovals(sId, sheets) {
+    let approvals = {};
+    try {
+      const a = await get(child(ref(db), `gpaApprovals/${sId}`));
+      if(a.exists()) approvals = a.val() || {};
+    } catch(e) { console.warn('gpaApprovals read failed:', e); }
+    for(const sh of sheets) {
+      sh.approved = !!approvals[sh.key] && approvals[sh.key] === await gpaFingerprint(sh);
+    }
+  }
+
+  // Admin only, runs once: turns the old "approved: true" flags into admin-owned approvals
+  window.adminMigrateGpaApprovals = async () => {
+    if(localStorage.getItem('scGpaApprovalsMigrated') === '1') return;
+    try {
+      const all = await _db.collection('gpaCalculations').get();
+      for(const d of all.docs) {
+        const approvals = {};
+        for(const [key, sh] of Object.entries(d.data() || {})) {
+          if(sh && sh.approved === true && /^[A-Za-z0-9_-]+$/.test(key)) approvals[key] = await gpaFingerprint(sh);
+        }
+        if(Object.keys(approvals).length) await _db.collection('gpaApprovals').doc(d.id).set(approvals, { merge: true });
+      }
+      localStorage.setItem('scGpaApprovalsMigrated', '1');
+      console.log('GPA approvals migrated.');
+    } catch(e) { console.warn('adminMigrateGpaApprovals failed:', e); }
   };
 
   // Raises idCounters/{20YY} to at least this ID's serial (admin-created IDs keep the counter in sync)
@@ -841,7 +908,7 @@ window.addEventListener('DOMContentLoaded', function() {
           <td style="font-weight:700;">${escapeHtml(n.title)}</td>
           <td style="font-size:13px; color:var(--text-dim);">${escapeHtml(n.body || '—')}</td>
           <td style="font-size:12px; color:var(--text-muted);">${dateStr}</td>
-          <td><button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" onclick="deleteEntry('notices/${n.key}', loadAdminNotices)">🗑️ Delete</button></td>
+          <td><button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);" onclick="deleteEntry('notices/${n.key}', loadAdminNotices)">🗑️ Delete</button></td>
         </tr>`;
     }).join('');
   };
@@ -994,6 +1061,13 @@ window.addEventListener('DOMContentLoaded', function() {
       const email = String(loginInfo.email || '').trim();
       if(!email) return alert('Account configuration is incomplete. Please contact the admin.');
 
+      // The admin's sign-in lasts only until the browser is closed; students stay signed in.
+      try {
+        await auth.setPersistence(id.toLowerCase() === 'admin'
+          ? firebase.auth.Auth.Persistence.SESSION
+          : firebase.auth.Auth.Persistence.LOCAL);
+      } catch(e) { console.warn('setPersistence skipped:', e); }
+
       let credential;
       let signedInWith = email;
       try {
@@ -1065,7 +1139,7 @@ window.addEventListener('DOMContentLoaded', function() {
       document.getElementById('portal-page').style.display = 'block';
 
       if(currentSession.role === 'admin' || id === 'admin') {
-        window.adminBackfillSecurity().then(() => window.adminRemovePasswordHashes()).then(() => window.refreshPublicStats());
+        window.adminBackfillSecurity().then(() => window.adminRemovePasswordHashes()).then(() => window.adminMigrateGpaApprovals()).then(() => window.refreshPublicStats());
         document.getElementById('menu-admin').classList.remove('hidden');
         document.getElementById('menu-user').classList.add('hidden');
         document.getElementById('sidebar-logout-footer').style.display = '';
@@ -1127,8 +1201,8 @@ window.addEventListener('DOMContentLoaded', function() {
       entries.sort((a, b) => dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day));
       tbody.innerHTML = entries.map(r => `
         <tr>
-          <td style="font-weight:600; color:var(--purple);">${r.day}</td>
-          <td style="font-family:var(--mono); color:var(--cyan); font-size:13px;">${r.time}</td>
+          <td style="font-weight:600; color:var(--purple-text);">${r.day}</td>
+          <td style="font-family:var(--mono); color:var(--cyan-text); font-size:13px;">${r.time}</td>
           <td style="font-weight:500;">${r.subject}</td>
         </tr>
       `).join('');
@@ -1144,7 +1218,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if(!tbody || !tbody.querySelector('tr') || tbody.innerText.includes('No routine assigned')) {
       return alert('No routine assigned yet — nothing to download.');
     }
-    if(typeof html2canvas === 'undefined') return alert('Download tool failed to load. Please check your internet connection and try again.');
+    if(!(await ensureHtml2Canvas())) return alert('Download tool failed to load. Please check your internet connection and try again.');
 
     const header = document.getElementById('routine-download-header');
     const line = document.getElementById('routine-download-studentline');
@@ -1172,7 +1246,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if(!list || !list.children.length || list.innerText.includes('No syllabus progress')) {
       return alert('No syllabus progress added yet — nothing to download.');
     }
-    if(typeof html2canvas === 'undefined') return alert('Download tool failed to load. Please check your internet connection and try again.');
+    if(!(await ensureHtml2Canvas())) return alert('Download tool failed to load. Please check your internet connection and try again.');
 
     const header = document.getElementById('syllabus-download-header');
     const line = document.getElementById('syllabus-download-studentline');
@@ -1202,7 +1276,7 @@ window.addEventListener('DOMContentLoaded', function() {
       entries.sort((a, b) => new Date(a.date) - new Date(b.date));
       tbody.innerHTML = entries.map(e => `
         <tr>
-          <td style="font-family:var(--mono); color:var(--purple); font-weight:600;">${formatExamDate(e.date)}</td>
+          <td style="font-family:var(--mono); color:var(--purple-text); font-weight:600;">${formatExamDate(e.date)}</td>
           <td style="font-weight:600; color:var(--accent);">${e.subject}</td>
           <td style="font-weight:500;">${e.topics || '—'}</td>
         </tr>
@@ -1266,7 +1340,7 @@ window.addEventListener('DOMContentLoaded', function() {
       const completed = chapters.length;
       const color = completed >= total && total > 0 ? 'var(--green)' : 'var(--accent)';
       const chapterListHtml = chapters.length
-        ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${chapters.map(c => `<span style="font-size:12px; background:rgba(52,211,153,0.1); color:var(--green); padding:4px 10px; border-radius:20px; font-weight:600;">✅ ${escapeHtml(c.name)}</span>`).join('')}</div>`
+        ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${chapters.map(c => `<span style="font-size:12px; background:rgba(52,211,153,0.1); color:var(--green-text); padding:4px 10px; border-radius:20px; font-weight:600;">✅ ${escapeHtml(c.name)}</span>`).join('')}</div>`
         : `<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">No chapters completed yet.</div>`;
       return `
         <div class="card">
@@ -1331,9 +1405,9 @@ window.addEventListener('DOMContentLoaded', function() {
       const color = completed >= total && total > 0 ? 'var(--green)' : 'var(--accent)';
       const chapterListHtml = chapters.length
         ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin:8px 0;">${chapters.map(([cKey, c]) => `
-            <span style="font-size:12px; background:rgba(52,211,153,0.1); color:var(--green); padding:4px 6px 4px 10px; border-radius:20px; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+            <span style="font-size:12px; background:rgba(52,211,153,0.1); color:var(--green-text); padding:4px 6px 4px 10px; border-radius:20px; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
               ✅ ${escapeHtml(c.name)}
-              <button onclick="deleteSyllabusChapter('${sId}','${key}','${cKey}')" style="background:none; border:none; cursor:pointer; color:var(--red); font-weight:800; font-size:13px; padding:0 2px;">×</button>
+              <button onclick="deleteSyllabusChapter('${sId}','${key}','${cKey}')" style="background:none; border:none; cursor:pointer; color:var(--red-text); font-weight:800; font-size:13px; padding:0 2px;">×</button>
             </span>`).join('')}</div>`
         : `<div style="font-size:12px; color:var(--text-muted); margin:8px 0;">No chapters completed yet.</div>`;
       return `
@@ -1342,7 +1416,7 @@ window.addEventListener('DOMContentLoaded', function() {
             <div class="card-title" style="margin-bottom:0;">${escapeHtml(subj.name)}</div>
             <div style="display:flex; gap:6px;">
               <button class="btn-sm syl-edit-btn" style="background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.3);color:var(--accent);" data-sid="${escapeHtml(sId)}" data-key="${escapeHtml(key)}" data-name="${escapeHtml(subj.name)}" data-total="${total}">✏️ Edit</button>
-              <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" onclick="deleteSyllabusSubject('${sId}','${key}')">🗑️ Delete</button>
+              <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);" onclick="deleteSyllabusSubject('${sId}','${key}')">🗑️ Delete</button>
             </div>
           </div>
           <div style="font-size:12px; color:var(--text-muted); font-weight:600; margin-top:4px;">${completed} / ${total} chapters completed</div>
@@ -1350,7 +1424,7 @@ window.addEventListener('DOMContentLoaded', function() {
           ${chapterListHtml}
           <div style="display:flex; gap:8px; margin-top:10px;">
             <input type="text" id="syl-chapter-input-${key}" placeholder="e.g. Chapter 5: Thermodynamics" style="flex:1; padding:9px 12px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:13px; outline:none;">
-            <button class="btn-sm" style="background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.3);color:var(--green); white-space:nowrap;" onclick="addSyllabusChapter('${sId}','${key}')">+ Mark Complete</button>
+            <button class="btn-sm" style="background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.3);color:var(--green-text); white-space:nowrap;" onclick="addSyllabusChapter('${sId}','${key}')">+ Mark Complete</button>
           </div>
         </div>`;
     }).join('');
@@ -1562,6 +1636,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const sheets = Object.entries(snap.val()).map(([key, s]) => ({ key, ...s }))
       .filter(s => /^[A-Za-z0-9_-]+$/.test(s.key))
       .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+    await applyGpaApprovals(sId, sheets);
     window._adminGpaSheetsCache = Object.fromEntries(sheets.map(s => [s.key, s]));
 
     tbody.innerHTML = sheets.map(s => {
@@ -1570,20 +1645,20 @@ window.addEventListener('DOMContentLoaded', function() {
       const grade = s.overallGrade || gpaValueToGrade(parseFloat(s.overallGpa) || 0);
       const gradeColor = grade === 'F' ? 'var(--red)' : 'var(--accent)';
       const actionCell = s.approved
-        ? `<span style="font-size:11px; font-weight:700; color:var(--green);">🔒 Approved</span>`
-        : `<button class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green);" onclick="approveGpaSheet('${sId}','${s.key}')">✅ Approve</button>`;
+        ? `<span style="font-size:11px; font-weight:700; color:var(--green-text);">🔒 Approved</span>`
+        : `<button class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green-text);" onclick="approveGpaSheet('${sId}','${s.key}')">✅ Approve</button>`;
       return `
         <tr>
           <td style="font-weight:700;">${escapeHtml(s.examType || 'General')}</td>
           <td style="font-size:12px; color:var(--text-muted);">${dateStr}</td>
           <td style="font-size:12px; color:var(--text-dim);">${subjectNames}</td>
-          <td style="font-family:var(--mono); color:var(--green); font-weight:700;">${parseFloat(s.overallGpa).toFixed(2)}</td>
+          <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${parseFloat(s.overallGpa).toFixed(2)}</td>
           <td style="font-weight:700; color:${gradeColor};">${escapeHtml(grade)}</td>
-          <td>${s.approved ? '<span style="font-size:11px; color:var(--green); font-weight:700;">✅ Approved</span>' : '<span style="font-size:11px; color:var(--gold); font-weight:700;">⏳ Pending</span>'}</td>
+          <td>${s.approved ? '<span style="font-size:11px; color:var(--green-text); font-weight:700;">✅ Approved</span>' : '<span style="font-size:11px; color:var(--gold-text); font-weight:700;">⏳ Pending</span>'}</td>
           <td style="display:flex; gap:5px; flex-wrap:wrap;">
             <button class="btn-sm" style="background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.3);color:var(--accent);" onclick="viewAdminGpaSheet('${s.key}')">👁️ View</button>
             ${actionCell}
-            <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" onclick="deleteEntry('gpaCalculations/${sId}/${s.key}', loadAdminGpaApprovals)">🗑️</button>
+            <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);" onclick="deleteEntry('gpaCalculations/${sId}/${s.key}', loadAdminGpaApprovals)">🗑️</button>
           </td>
         </tr>`;
     }).join('');
@@ -1604,14 +1679,14 @@ window.addEventListener('DOMContentLoaded', function() {
     // Reset action buttons + title back to read-only mode (in case we're returning from Edit)
     document.getElementById('admin-gpaappr-detail-actions').innerHTML = `
       <button class="btn-sm" style="background:rgba(79,142,247,0.1); border-color:rgba(79,142,247,0.3); color:var(--accent);" onclick="editAdminGpaSheet()">✏️ Edit</button>
-      <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" onclick="downloadAdminGpaSheet()">📥 Download</button>
+      <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green-text);" onclick="downloadAdminGpaSheet()">📥 Download</button>
     `;
     document.getElementById('admin-gpaappr-detail-title').innerText = `📋 ${s.examType || 'General'} — Result Sheet Detail`;
 
     document.getElementById('admin-gpaappr-detail-summary').innerHTML = `
       <div style="display:flex; justify-content:center; align-items:baseline; gap:22px; flex-wrap:wrap;">
         <div>
-          <div style="font-size:32px; font-weight:800; color:var(--gold); font-family:var(--mono);">${parseFloat(s.overallGpa).toFixed(2)}</div>
+          <div style="font-size:32px; font-weight:800; color:var(--gold-text); font-family:var(--mono);">${parseFloat(s.overallGpa).toFixed(2)}</div>
           <div style="font-size:11px; color:var(--text-muted); font-weight:600;">GPA</div>
         </div>
         <div>
@@ -1622,10 +1697,10 @@ window.addEventListener('DOMContentLoaded', function() {
 
     document.getElementById('admin-gpaappr-detail-table').innerHTML = (s.subjects || []).map(sub => `
       <tr${sub.grade === 'F' ? ' style="background:rgba(248,113,113,0.06);"' : ''}>
-        <td style="font-weight:700;">${escapeHtml(sub.name)}${sub.isOptional ? ' <span style="color:var(--purple); font-size:10px;">(OPTIONAL, +' + (sub.bonus || 0).toFixed(2) + ')</span>' : ''}${sub.hasPapers ? ' <span style="color:var(--accent); font-size:10px;">(1st+2nd Paper)</span>' : ''}</td>
+        <td style="font-weight:700;">${escapeHtml(sub.name)}${sub.isOptional ? ' <span style="color:var(--purple-text); font-size:10px;">(OPTIONAL, +' + (sub.bonus || 0).toFixed(2) + ')</span>' : ''}${sub.hasPapers ? ' <span style="color:var(--accent); font-size:10px;">(1st+2nd Paper)</span>' : ''}</td>
         <td style="font-family:var(--mono);">${parseFloat(sub.marks).toFixed(2)}${sub.hasPapers ? ' / 200' : ''}<br>${marksBreakdownLine(sub)}</td>
         <td style="font-weight:700; color:${sub.grade === 'F' ? 'var(--red)' : 'var(--accent)'};">${escapeHtml(sub.grade)}</td>
-        <td style="font-family:var(--mono); color:var(--green); font-weight:700;">${parseFloat(sub.point).toFixed(2)}</td>
+        <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${parseFloat(sub.point).toFixed(2)}</td>
       </tr>
     `).join('');
 
@@ -1639,8 +1714,8 @@ window.addEventListener('DOMContentLoaded', function() {
     if(!s) return;
 
     document.getElementById('admin-gpaappr-detail-actions').innerHTML = `
-      <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" onclick="saveAdminGpaEdit()">💾 Save Changes</button>
-      <button class="btn-sm" style="background:rgba(248,113,113,0.1); border-color:rgba(248,113,113,0.3); color:var(--red);" onclick="cancelAdminGpaEdit()">✖️ Cancel</button>
+      <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green-text);" onclick="saveAdminGpaEdit()">💾 Save Changes</button>
+      <button class="btn-sm" style="background:rgba(248,113,113,0.1); border-color:rgba(248,113,113,0.3); color:var(--red-text);" onclick="cancelAdminGpaEdit()">✖️ Cancel</button>
     `;
     document.getElementById('admin-gpaappr-detail-title').innerHTML = `✏️ Editing — <input type="text" id="admin-edit-examtype" value="${escapeHtml(s.examType || '')}" placeholder="Exam Type" style="font-size:13px; padding:5px 8px; border:1px solid var(--border); border-radius:6px; width:150px;">`;
     document.getElementById('admin-gpaappr-detail-summary').innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Grade and GPA will be recalculated automatically when you save.</div>`;
@@ -1655,7 +1730,7 @@ window.addEventListener('DOMContentLoaded', function() {
       <div style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; margin-bottom:10px; background:#fbfbfd;">
         <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:8px;">
           <input type="text" class="ae-name" data-i="${i}" value="${escapeHtml(sub.name || '')}" placeholder="Subject name" style="flex:1; padding:8px; border:1px solid var(--border); border-radius:6px; font-size:13px;">
-          <button onclick="removeAdminEditSubject(${i})" style="padding:8px 10px; background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.3); color:var(--red); border-radius:6px; cursor:pointer;">✕</button>
+          <button onclick="removeAdminEditSubject(${i})" style="padding:8px 10px; background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.3); color:var(--red-text); border-radius:6px; cursor:pointer;">✕</button>
         </div>
         <div style="display:flex; gap:14px; margin-bottom:8px; font-size:12px; color:var(--text-dim);">
           <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="ae-optional" data-i="${i}" ${sub.isOptional ? 'checked' : ''}> Optional</label>
@@ -1681,8 +1756,8 @@ window.addEventListener('DOMContentLoaded', function() {
     tbody.innerHTML = `<tr><td colspan="4" style="padding:0; border:none;">
       ${rowsHtml}
       <div style="display:flex; gap:8px; margin-top:6px;">
-        <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green);" onclick="addAdminEditSubject(false)">➕ Add Subject</button>
-        <button class="btn-sm" style="background:rgba(167,139,250,0.1); border-color:rgba(167,139,250,0.3); color:var(--purple);" onclick="addAdminEditSubject(true)">➕ Add Optional</button>
+        <button class="btn-sm" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3); color:var(--green-text);" onclick="addAdminEditSubject(false)">➕ Add Subject</button>
+        <button class="btn-sm" style="background:rgba(167,139,250,0.1); border-color:rgba(167,139,250,0.3); color:var(--purple-text);" onclick="addAdminEditSubject(true)">➕ Add Optional</button>
       </div>
     </td></tr>`;
   }
@@ -1794,11 +1869,17 @@ window.addEventListener('DOMContentLoaded', function() {
     let overallGrade = gpaValueToGrade(overallGpa);
     if(hasFailedMandatory) { overallGpa = 0; overallGrade = 'F'; }
 
+    const wasApproved = !!((window._adminGpaSheetsCache || {})[_adminViewingKey] || {}).approved;
     await update(ref(db, `gpaCalculations/${sId}/${_adminViewingKey}`), {
       examType: examType || 'General',
       subjects: finalSubjects,
       overallGpa, overallGrade, failed: hasFailedMandatory
     });
+    if(wasApproved) {   // the admin's own edit keeps an already-approved sheet approved
+      const after = await get(child(ref(db), `gpaCalculations/${sId}`));
+      const edited = after.exists() ? (after.val() || {})[_adminViewingKey] : null;
+      if(edited) await update(ref(db), { [`/gpaApprovals/${sId}/${_adminViewingKey}`]: await gpaFingerprint(edited) });
+    }
 
     _adminEditSubjects = null;
     alert('✅ Changes saved!');
@@ -1810,7 +1891,7 @@ window.addEventListener('DOMContentLoaded', function() {
   window.downloadAdminGpaSheet = async () => {
     const s = (window._adminGpaSheetsCache || {})[_adminViewingKey];
     if(!s) return;
-    if(typeof html2canvas === 'undefined') return alert('Download tool failed to load. Please check your internet connection and try again.');
+    if(!(await ensureHtml2Canvas())) return alert('Download tool failed to load. Please check your internet connection and try again.');
 
     const sId = document.getElementById('gpaappr-student-id').value.trim();
     const nameDisplay = (document.getElementById('gpaappr-name-display').innerText || '').trim();
@@ -1839,7 +1920,10 @@ window.addEventListener('DOMContentLoaded', function() {
 
   window.approveGpaSheet = async (sId, key) => {
     if(!confirm('Approve this GPA sheet? Once approved, the student will no longer be able to edit or delete it.')) return;
-    await update(ref(db, `gpaCalculations/${sId}/${key}`), { approved: true });
+    const all = await get(child(ref(db), `gpaCalculations/${sId}`));
+    const sheet = all.exists() ? (all.val() || {})[key] : null;
+    if(!sheet) return alert('Sheet not found.');
+    await update(ref(db), { [`/gpaApprovals/${sId}/${key}`]: await gpaFingerprint(sheet) });
     loadAdminGpaApprovals();
   };
 
@@ -1962,10 +2046,10 @@ window.addEventListener('DOMContentLoaded', function() {
         <td style="font-family:var(--mono);">${r.obtainedMarks} / ${r.totalMarks}</td>
         <td style="font-family:var(--mono); color:var(--text-dim);">${parseFloat(r.percentage).toFixed(1)}%</td>
         <td style="font-weight:700; color:var(--accent);">${escapeHtml(r.grade)}</td>
-        <td style="font-family:var(--mono); color:var(--green); font-weight:700;">${parseFloat(r.gpa).toFixed(2)}</td>
+        <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${parseFloat(r.gpa).toFixed(2)}</td>
         <td style="display:flex; gap:5px; flex-wrap:wrap;">
           <button class="btn-sm tr-edit-btn" style="background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.3);color:var(--accent);" data-sid="${escapeHtml(sId)}" data-key="${escapeHtml(r.key)}" data-subject="${escapeHtml(r.subject)}" data-total="${r.totalMarks}" data-obtained="${r.obtainedMarks}">✏️</button>
-          <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" onclick="deleteTestResult('${sId}','${r.key}')">🗑️</button>
+          <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);" onclick="deleteTestResult('${sId}','${r.key}')">🗑️</button>
         </td>
       </tr>
     `).join('');
@@ -2004,7 +2088,7 @@ window.addEventListener('DOMContentLoaded', function() {
         <td style="font-family:var(--mono);">${r.obtainedMarks} / ${r.totalMarks}</td>
         <td style="font-family:var(--mono); color:var(--text-dim);">${parseFloat(r.percentage).toFixed(1)}%</td>
         <td style="font-weight:700; color:var(--accent);">${escapeHtml(r.grade)}</td>
-        <td style="font-family:var(--mono); color:var(--green); font-weight:700;">${parseFloat(r.gpa).toFixed(2)}</td>
+        <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${parseFloat(r.gpa).toFixed(2)}</td>
       </tr>
     `).join('');
   };
@@ -2177,13 +2261,13 @@ window.addEventListener('DOMContentLoaded', function() {
           <td style="font-family:var(--mono);">${r.obtainedMarks ?? '—'} / ${r.totalMarks ?? '—'}</td>
           <td style="font-family:var(--mono); color:var(--text-dim);">${isNaN(parseFloat(r.percentage)) ? '—' : parseFloat(r.percentage).toFixed(1) + '%'}</td>
           <td style="font-weight:700; color:var(--accent);">${escapeHtml(r.grade || '—')}</td>
-          <td style="font-family:var(--mono); color:var(--green); font-weight:700;">${isNaN(parseFloat(r.gpa)) ? '—' : parseFloat(r.gpa).toFixed(2)}</td>
+          <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${isNaN(parseFloat(r.gpa)) ? '—' : parseFloat(r.gpa).toFixed(2)}</td>
         </tr>
       `).join('');
     } catch(err) {
       console.error('viewLeaderboardStudentResults failed:', err);
       summary.innerHTML = '';
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--red); padding:20px;">⚠️ Couldn't load this student's results. (${escapeHtml(err.message || 'unknown error')})</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--red-text); padding:20px;">⚠️ Couldn't load this student's results. (${escapeHtml(err.message || 'unknown error')})</td></tr>`;
     }
   };
 
@@ -2198,7 +2282,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if(!entries || entries.length === 0) {
       return alert('No test results to download yet.');
     }
-    if(typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+    if(!(await ensurePdfTools())) {
       return alert('Download tool failed to load. Please check your internet connection and try again.');
     }
 
@@ -2326,12 +2410,12 @@ window.addEventListener('DOMContentLoaded', function() {
       entries.sort((a, b) => new Date(a.date) - new Date(b.date));
       tbody.innerHTML = entries.map(e => `
         <tr>
-          <td style="font-family:var(--mono); color:var(--purple); font-weight:600;">${formatExamDate(e.date)}</td>
+          <td style="font-family:var(--mono); color:var(--purple-text); font-weight:600;">${formatExamDate(e.date)}</td>
           <td style="font-weight:600; color:var(--accent);">${e.subject}</td>
           <td>${e.topics || '—'}</td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn-sm" style="background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.3);color:var(--accent);" onclick="openExamEditModal('${sId}','${e.key}','${e.date}','${(e.subject||'').replace(/'/g,"\\'")}','${(e.topics||'').replace(/'/g,"\\'")}')">✏️ Edit</button>
-            <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" onclick="deleteExamEntry('${sId}','${e.key}')">Delete</button>
+            <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);" onclick="deleteExamEntry('${sId}','${e.key}')">Delete</button>
           </td>
         </tr>
       `).join('');
@@ -2398,7 +2482,7 @@ window.addEventListener('DOMContentLoaded', function() {
       <tr>
         <td style="font-family:var(--mono);">${escapeHtml(r.sId)}</td>
         <td style="font-weight:600;">${escapeHtml(r.name)}</td>
-        <td style="font-family:var(--mono); color:var(--purple); font-weight:600;">${formatExamDate(r.date)}</td>
+        <td style="font-family:var(--mono); color:var(--purple-text); font-weight:600;">${formatExamDate(r.date)}</td>
         <td style="font-weight:600; color:var(--accent);">${escapeHtml(r.subject)}</td>
         <td>${escapeHtml(r.topics)}</td>
       </tr>
@@ -2542,12 +2626,12 @@ window.addEventListener('DOMContentLoaded', function() {
       const entries = Object.entries(snapshot.val()).sort((a,b) => dayOrder.indexOf(a[1].day) - dayOrder.indexOf(b[1].day));
       tbody.innerHTML = entries.map(([key, r]) => `
         <tr>
-          <td style="font-weight:600; color:var(--purple);">${r.day}</td>
-          <td style="font-family:var(--mono); color:var(--cyan); font-size:13px;">${r.time}</td>
+          <td style="font-weight:600; color:var(--purple-text);">${r.day}</td>
+          <td style="font-family:var(--mono); color:var(--cyan-text); font-size:13px;">${r.time}</td>
           <td>${r.subject}</td>
           <td style="display:flex; gap:5px; flex-wrap:wrap;">
             <button class="btn-sm" style="background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.3);color:var(--accent);" onclick="openRoutineEditModal('${sId}','${key}','${r.day}','${r.time.replace(/'/g,"\\'")}','${r.subject.replace(/'/g,"\\'")}')">✏️ Edit</button>
-            <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" onclick="deleteRoutineEntry('${sId}','${key}','${r.day}','${r.time.replace(/'/g,"\\'")}','${r.subject.replace(/'/g,"\\'")}')">Delete</button>
+            <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);" onclick="deleteRoutineEntry('${sId}','${key}','${r.day}','${r.time.replace(/'/g,"\\'")}','${r.subject.replace(/'/g,"\\'")}')">Delete</button>
           </td>
         </tr>
       `).join('');
@@ -2614,7 +2698,7 @@ window.addEventListener('DOMContentLoaded', function() {
       if(overview) overview.innerHTML = overallSatisfactionCard(entries.map(([, h]) => h));
       tbody.innerHTML = entries.map(([key, h]) => {
         const fileCell = h.fileData
-          ? `<a href="${h.fileData}" download="${h.fileName||'file'}" class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green);">📎 ${escapeHtml(h.fileName||'file')}</a>`
+          ? `<a href="${h.fileData}" download="${h.fileName||'file'}" class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green-text);">📎 ${escapeHtml(h.fileName||'file')}</a>`
           : `<span style="color:var(--text-muted); font-size:12px;">No file</span>`;
         const feedbackCell = h.satisfaction
           ? `<div style="font-size:12px;"><strong>${satisfactionEmoji[h.satisfaction]||''} ${escapeHtml(h.satisfaction)}</strong>${h.remark ? `<br><span style="color:var(--text-muted); font-size:11px;">${escapeHtml(h.remark)}</span>` : ''}</div>`
@@ -2623,12 +2707,12 @@ window.addEventListener('DOMContentLoaded', function() {
           <tr>
             <td style="font-family:var(--mono); color:var(--accent);">${escapeHtml(h.code)}</td>
             <td>${escapeHtml(h.desc)}</td>
-            <td style="color:var(--red);">${formatDeadline(h.deadline)}</td>
+            <td style="color:var(--red-text);">${formatDeadline(h.deadline)}</td>
             <td>${fileCell}</td>
             <td>${feedbackCell}</td>
             <td style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button class="btn-sm hwf-edit-btn" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--gold);" data-sid="${escapeHtml(sId)}" data-key="${escapeHtml(key)}" data-satisfaction="${escapeHtml(h.satisfaction||'')}" data-remark="${escapeHtml(h.remark||'')}">⭐</button>
-              <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" onclick="deleteEntry('homeworks/${sId}/${key}', loadHomeworkPreview)">Delete</button>
+              <button class="btn-sm hwf-edit-btn" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--gold-text);" data-sid="${escapeHtml(sId)}" data-key="${escapeHtml(key)}" data-satisfaction="${escapeHtml(h.satisfaction||'')}" data-remark="${escapeHtml(h.remark||'')}">⭐</button>
+              <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);" onclick="deleteEntry('homeworks/${sId}/${key}', loadHomeworkPreview)">Delete</button>
             </td>
           </tr>
         `;
@@ -2732,7 +2816,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if(items.length) {
       list.innerHTML = items.map(it => `<div class="notice-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
         <span>📄 ${escapeHtml(it.label)}</span>
-        ${it.href ? `<a href="${escapeHtml(it.href)}" download="${escapeHtml(it.fileName)}" class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green);text-decoration:none;white-space:nowrap;">⬇️ Download</a>` : ''}
+        ${it.href ? `<a href="${escapeHtml(it.href)}" download="${escapeHtml(it.fileName)}" class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green-text);text-decoration:none;white-space:nowrap;">⬇️ Download</a>` : ''}
       </div>`).join('');
     } else {
       list.innerHTML = `<span style="color:var(--text-muted); font-size:13px;">No notices uploaded yet.</span>`;
@@ -2773,13 +2857,13 @@ window.addEventListener('DOMContentLoaded', function() {
       const status = e.status || "Pending";
       const payDate = e.date || "Not set";
       const amtDisplay = e.amount
-        ? `<span style="font-family:var(--mono); color:var(--gold); font-weight:700;">৳ ${parseFloat(e.amount).toLocaleString('en-BD')}</span>`
+        ? `<span style="font-family:var(--mono); color:var(--gold-text); font-weight:700;">৳ ${parseFloat(e.amount).toLocaleString('en-BD')}</span>`
         : `<span style="color:var(--text-muted);">—</span>`;
       return `
         <tr>
-          <td style="font-family:var(--mono); color:var(--purple); font-weight:700;">${e.year||'—'}</td>
+          <td style="font-family:var(--mono); color:var(--purple-text); font-weight:700;">${e.year||'—'}</td>
           <td style="font-weight:600;">${e.month||'—'}</td>
-          <td style="color:var(--cyan); font-family:var(--mono); font-size:13px;">${payDate}</td>
+          <td style="color:var(--cyan-text); font-family:var(--mono); font-size:13px;">${payDate}</td>
           <td>${amtDisplay}</td>
           <td><span class="badge badge-${status.toLowerCase()}">${status.toUpperCase()}</span></td>
         </tr>
@@ -2818,9 +2902,9 @@ window.addEventListener('DOMContentLoaded', function() {
 
     tbody.innerHTML = entries.map(e => `
       <tr>
-        <td style="font-family:var(--mono); color:var(--purple); font-weight:700;">${e.year}</td>
+        <td style="font-family:var(--mono); color:var(--purple-text); font-weight:700;">${e.year}</td>
         <td style="font-weight:600;">${e.month}</td>
-        <td style="color:var(--gold); font-size:13px;">${e.dates || 'No classes registered'}</td>
+        <td style="color:var(--gold-text); font-size:13px;">${e.dates || 'No classes registered'}</td>
       </tr>
     `).join('');
   }
@@ -2833,7 +2917,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if(snapshot.exists()) {
       tbody.innerHTML = Object.values(snapshot.val()).map(h => {
         const fileCell = h.fileData
-          ? `<a href="${h.fileData}" download="${h.fileName||'homework-file'}" class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green);">⬇️ Download</a>`
+          ? `<a href="${h.fileData}" download="${h.fileName||'homework-file'}" class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green-text);">⬇️ Download</a>`
           : `<span style="color:var(--text-muted); font-size:12px;">—</span>`;
         const feedbackCell = h.satisfaction
           ? `<div style="font-size:12px;"><strong>${satisfactionEmoji[h.satisfaction]||''} ${escapeHtml(h.satisfaction)}</strong>${h.remark ? `<br><span style="color:var(--text-muted); font-size:11px;">${escapeHtml(h.remark)}</span>` : ''}</div>`
@@ -2842,7 +2926,7 @@ window.addEventListener('DOMContentLoaded', function() {
           <tr>
             <td style="font-family:var(--mono); color:var(--accent); font-weight:700;">${escapeHtml(h.code)}</td>
             <td>${escapeHtml(h.desc)}</td>
-            <td style="color:var(--red); font-weight:600;">${formatDeadline(h.deadline)}</td>
+            <td style="color:var(--red-text); font-weight:600;">${formatDeadline(h.deadline)}</td>
             <td>${fileCell}</td>
             <td>${feedbackCell}</td>
           </tr>
@@ -2896,10 +2980,10 @@ window.addEventListener('DOMContentLoaded', function() {
             </td>
             <td style="display:flex; gap:5px; flex-wrap:wrap;">
               <button class="btn-sm" style="background:rgba(99,102,241,0.1);border-color:rgba(99,102,241,0.3);color:var(--accent);" onclick="editNoteTitle('${key}','${safeTitle}')">✏️ Title</button>
-              <button class="btn-sm" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--gold);" onclick="editNoteSubject('${key}','${subj}')">📚 Subject</button>
-              <button class="btn-sm" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.3);color:var(--green);" onclick="editNoteGroup('${key}','${grp}')">👥 Group</button>
-              <button class="btn-sm" style="background:rgba(139,92,246,0.1);border-color:rgba(139,92,246,0.3);color:var(--purple);" onclick="editNoteLevel('${key}','${lvl}')">🎓 Level</button>
-              <button class="btn-sm" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:var(--red);" onclick="deleteEntry('notes/${key}', loadAdminNotesPreview); allNotesCache=[];">Delete</button>
+              <button class="btn-sm" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--gold-text);" onclick="editNoteSubject('${key}','${subj}')">📚 Subject</button>
+              <button class="btn-sm" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.3);color:var(--green-text);" onclick="editNoteGroup('${key}','${grp}')">👥 Group</button>
+              <button class="btn-sm" style="background:rgba(139,92,246,0.1);border-color:rgba(139,92,246,0.3);color:var(--purple-text);" onclick="editNoteLevel('${key}','${lvl}')">🎓 Level</button>
+              <button class="btn-sm" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:var(--red-text);" onclick="deleteEntry('notes/${key}', loadAdminNotesPreview); allNotesCache=[];">Delete</button>
             </td>
           </tr>
         `;
@@ -3041,7 +3125,7 @@ window.addEventListener('DOMContentLoaded', function() {
             <td style="font-size:13px; font-weight:600;">${subjectIcon[subj]||'📦'} ${escapeHtml(subj)}</td>
             ${groupCell}
             ${levelCell}
-            <td>${isUrl ? `<button class="btn-sm note-open-btn" style="cursor:pointer;" data-path="${escapeHtml(n.path)}" data-title="${escapeHtml(n.title)}">🔗 Open</button>` : `<span style="color:var(--green); font-family:var(--mono); font-size:12px;">📄 ${escapeHtml(n.path)}</span>`}</td>
+            <td>${isUrl ? `<button class="btn-sm note-open-btn" style="cursor:pointer;" data-path="${escapeHtml(n.path)}" data-title="${escapeHtml(n.title)}">🔗 Open</button>` : `<span style="color:var(--green-text); font-family:var(--mono); font-size:12px;">📄 ${escapeHtml(n.path)}</span>`}</td>
           </tr>
         `;
       }).join('');
@@ -3222,7 +3306,7 @@ window.addEventListener('DOMContentLoaded', function() {
     container.innerHTML = classDatesSelected.map(d => `
       <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(99,102,241,0.1);border:1.5px solid rgba(99,102,241,0.2);border-radius:20px;font-size:13px;font-weight:600;color:var(--accent);">
         📅 ${d}
-        <button onclick="removeClassDate('${d}')" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:14px;padding:0;line-height:1;">×</button>
+        <button onclick="removeClassDate('${d}')" style="background:none;border:none;cursor:pointer;color:var(--red-text);font-size:14px;padding:0;line-height:1;">×</button>
       </span>
     `).join('');
   }
@@ -3312,14 +3396,14 @@ window.addEventListener('DOMContentLoaded', function() {
       const emailedForThisMonth = !!emailSentMap[e.key];
       return `
         <tr>
-          <td style="font-family:var(--mono); color:var(--purple); font-weight:700;">${e.year}</td>
+          <td style="font-family:var(--mono); color:var(--purple-text); font-weight:700;">${e.year}</td>
           <td style="font-weight:600;">${e.month}</td>
-          <td style="color:var(--gold); font-size:13px;">${e.dates}</td>
-          <td style="font-family:var(--mono); color:var(--accent); font-weight:700;">${cnt}${emailedForThisMonth ? ' <span style="font-size:10px; color:var(--green); font-weight:700;">✓ emailed</span>' : ''}</td>
+          <td style="color:var(--gold-text); font-size:13px;">${e.dates}</td>
+          <td style="font-family:var(--mono); color:var(--accent); font-weight:700;">${cnt}${emailedForThisMonth ? ' <span style="font-size:10px; color:var(--green-text); font-weight:700;">✓ emailed</span>' : ''}</td>
           <td style="display:flex; gap:5px; flex-wrap:wrap;">
             <button class="btn-sm" style="background:rgba(99,102,241,0.1);border-color:rgba(99,102,241,0.3);color:var(--accent);"
               onclick="openClassDateEditModal('${sId}','${e.key}','${e.year}','${e.month}','${safeDates}')">✏️ Edit</button>
-            <button class="btn-sm" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:var(--red);"
+            <button class="btn-sm" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:var(--red-text);"
               onclick="deleteEntry('classDates/${sId}/${e.key}', loadClassDatesPreview)">Delete</button>
           </td>
         </tr>
@@ -3488,10 +3572,10 @@ window.addEventListener('DOMContentLoaded', function() {
     row.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-bottom:10px;">
         <div class="form-group" style="margin-bottom:0; flex:1;">
-          <label>Subject Name ${isOptional ? '<span style="color:var(--purple); font-size:10px;">OPTIONAL</span>' : ''}</label>
+          <label>Subject Name ${isOptional ? '<span style="color:var(--purple-text); font-size:10px;">OPTIONAL</span>' : ''}</label>
           <input type="text" class="gpa-subject-input" placeholder="${isOptional ? 'Optional subject...' : 'e.g. Physics / Bangla'}">
         </div>
-        <button onclick="removeCourseRow(${id})" style="padding:10px 12px; background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.3); color:var(--red); border-radius:var(--radius-sm); cursor:pointer; font-size:16px; flex-shrink:0; height:42px;">✕</button>
+        <button onclick="removeCourseRow(${id})" style="padding:10px 12px; background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.3); color:var(--red-text); border-radius:var(--radius-sm); cursor:pointer; font-size:16px; flex-shrink:0; height:42px;">✕</button>
       </div>
       <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-dim); margin-bottom:10px; cursor:pointer;">
         <input type="checkbox" class="gpa-haspapers-input" onchange="toggleGpaPapers(${id})">
@@ -3624,7 +3708,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const r = readRowTotalMarks(row);
     if(r.total === null) { resultEl.innerHTML = ''; return; }
     if(r.total < 0 || r.total > r.maxTotal) {
-      resultEl.innerHTML = `<span style="color:var(--red);">Total (${r.total.toFixed(2)}) must be between 0–${r.maxTotal}</span>`;
+      resultEl.innerHTML = `<span style="color:var(--red-text);">Total (${r.total.toFixed(2)}) must be between 0–${r.maxTotal}</span>`;
       return;
     }
     const percentage = (r.total / r.maxTotal) * 100;
@@ -3644,15 +3728,15 @@ window.addEventListener('DOMContentLoaded', function() {
         const mp = r.paper1.hasPractical ? 8 : 9, cp = r.paper1.hasPractical ? 16 : 23;
         reason = (r.paper1.hasMcq && r.paper1.mcq < mp) ? `MCQ below ${mp}` : `CQ below ${cp}`;
       }
-      resultEl.innerHTML = totalLine + `Grade: <strong style="color:var(--red);">F</strong> &nbsp;•&nbsp; Point: <strong style="color:var(--red);">0.00</strong> &nbsp;•&nbsp; <span style="color:var(--red);">⚠️ Failed — ${reason}</span>`;
+      resultEl.innerHTML = totalLine + `Grade: <strong style="color:var(--red-text);">F</strong> &nbsp;•&nbsp; Point: <strong style="color:var(--red-text);">0.00</strong> &nbsp;•&nbsp; <span style="color:var(--red-text);">⚠️ Failed — ${reason}</span>`;
       return;
     }
 
     if(isOptional) {
       const bonus = Math.max(0, gpa - 2);
-      resultEl.innerHTML = totalLine + `Grade: <strong style="color:var(--accent);">${grade}</strong> &nbsp;•&nbsp; Point: <strong style="color:var(--green);">${gpa.toFixed(2)}</strong> &nbsp;•&nbsp; Bonus added: <strong style="color:var(--purple);">+${bonus.toFixed(2)}</strong>`;
+      resultEl.innerHTML = totalLine + `Grade: <strong style="color:var(--accent);">${grade}</strong> &nbsp;•&nbsp; Point: <strong style="color:var(--green-text);">${gpa.toFixed(2)}</strong> &nbsp;•&nbsp; Bonus added: <strong style="color:var(--purple-text);">+${bonus.toFixed(2)}</strong>`;
     } else {
-      resultEl.innerHTML = totalLine + `Grade: <strong style="color:var(--accent);">${grade}</strong> &nbsp;•&nbsp; Point: <strong style="color:var(--green);">${gpa.toFixed(2)}</strong>`;
+      resultEl.innerHTML = totalLine + `Grade: <strong style="color:var(--accent);">${grade}</strong> &nbsp;•&nbsp; Point: <strong style="color:var(--green-text);">${gpa.toFixed(2)}</strong>`;
     }
   };
 
@@ -3745,10 +3829,10 @@ window.addEventListener('DOMContentLoaded', function() {
     const sheetBody = document.getElementById('gpa-resultsheet-table');
     sheetBody.innerHTML = subjects.map(s => `
       <tr${s.grade === 'F' ? ' style="background:rgba(248,113,113,0.06);"' : ''}>
-        <td style="font-weight:700;">${escapeHtml(s.name)}${s.isOptional ? ' <span style="color:var(--purple); font-size:10px;">(OPTIONAL, +' + s.bonus.toFixed(2) + ')</span>' : ''}${s.hasPapers ? ' <span style="color:var(--accent); font-size:10px;">(1st+2nd Paper)</span>' : ''}</td>
+        <td style="font-weight:700;">${escapeHtml(s.name)}${s.isOptional ? ' <span style="color:var(--purple-text); font-size:10px;">(OPTIONAL, +' + s.bonus.toFixed(2) + ')</span>' : ''}${s.hasPapers ? ' <span style="color:var(--accent); font-size:10px;">(1st+2nd Paper)</span>' : ''}</td>
         <td style="font-family:var(--mono);">${s.marks.toFixed(2)}${s.hasPapers ? ' / 200' : ''}<br>${marksBreakdownLine(s)}</td>
-        <td style="font-weight:700; color:${s.grade === 'F' ? 'var(--red)' : 'var(--accent)'};">${escapeHtml(s.grade)}${s.componentFailed ? '<br><span style="font-size:9px; color:var(--red); font-weight:600;">MCQ/CQ below pass mark</span>' : ''}</td>
-        <td style="font-family:var(--mono); color:var(--green); font-weight:700;">${s.point.toFixed(2)}</td>
+        <td style="font-weight:700; color:${s.grade === 'F' ? 'var(--red)' : 'var(--accent)'};">${escapeHtml(s.grade)}${s.componentFailed ? '<br><span style="font-size:9px; color:var(--red-text); font-weight:600;">MCQ/CQ below pass mark</span>' : ''}</td>
+        <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${s.point.toFixed(2)}</td>
       </tr>
     `).join('');
     document.getElementById('gpa-resultsheet-wrap').style.display = 'block';
@@ -3760,16 +3844,22 @@ window.addEventListener('DOMContentLoaded', function() {
     if(!lastGpaCalculation) return alert('Please click "Calculate GPA" first, then save.');
 
     const newRef = ref(db, `gpaCalculations/${currentSession.id}`).push();
-    await set(newRef, {
-      examType: lastGpaCalculation.examType || 'General',
-      subjects: lastGpaCalculation.subjects,
-      overallGpa: lastGpaCalculation.overallGpa,
-      overallGrade: lastGpaCalculation.overallGrade,
-      failed: !!lastGpaCalculation.failed,
-      approved: false,
-      savedAt: new Date().toISOString()
-    });
-    alert('✅ Saved to your account! An admin will review and approve it.');
+    try {
+      await set(newRef, {
+        examType: lastGpaCalculation.examType || 'General',
+        subjects: lastGpaCalculation.subjects,
+        overallGpa: lastGpaCalculation.overallGpa,
+        overallGrade: lastGpaCalculation.overallGrade,
+        failed: !!lastGpaCalculation.failed,
+        approved: false,
+        savedAt: new Date().toISOString()
+      });
+    } catch(e) {
+      console.warn('GPA save failed:', e);
+      if(e && e.code === 'permission-denied') return alert('You can keep at most 30 saved GPA sheets. Please ask the admin to remove old ones.');
+      return alert('❌ Could not save. Please try again.');
+    }
+    alert('✅ Saved to your account! An admin will review and approve it. (Saved sheets can only be removed by the admin.)');
     loadMySavedGpaSheets();
   };
 
@@ -3785,21 +3875,22 @@ window.addEventListener('DOMContentLoaded', function() {
     const sheets = Object.entries(snap.val()).map(([key, s]) => ({ key, ...s }))
       .filter(s => /^[A-Za-z0-9_-]+$/.test(s.key))
       .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+    await applyGpaApprovals(currentSession.id, sheets);
     window._myGpaSheetsCache = Object.fromEntries(sheets.map(s => [s.key, s]));
     tbody.innerHTML = sheets.map(s => {
       const subjectNames = (s.subjects || []).map(sub => escapeHtml(sub.name)).join(', ');
       const grade = s.overallGrade || gpaValueToGrade(parseFloat(s.overallGpa) || 0);
       const gradeColor = grade === 'F' ? 'var(--red)' : 'var(--accent)';
       const actionCell = s.approved
-        ? `<span style="font-size:11px; font-weight:700; color:var(--green); background:rgba(52,211,153,0.1); padding:3px 9px; border-radius:20px; white-space:nowrap;">🔒 Approved</span>`
-        : `<button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" onclick="deleteSavedGpaSheet('${s.key}')">🗑️ Delete</button>`;
+        ? `<span style="font-size:11px; font-weight:700; color:var(--green-text); background:rgba(52,211,153,0.1); padding:3px 9px; border-radius:20px; white-space:nowrap;">🔒 Approved</span>`
+        : `<span style="font-size:11px; font-weight:700; color:var(--text-muted); white-space:nowrap;">⏳ Awaiting admin</span>`;
       return `
         <tr>
           <td style="font-weight:700;">${escapeHtml(s.examType || 'General')}</td>
           <td style="font-size:12px; color:var(--text-dim);">${subjectNames}</td>
-          <td style="font-family:var(--mono); color:var(--green); font-weight:700;">${parseFloat(s.overallGpa).toFixed(2)}</td>
+          <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${parseFloat(s.overallGpa).toFixed(2)}</td>
           <td style="font-weight:700; color:${gradeColor};">${escapeHtml(grade)}</td>
-          <td>${s.approved ? '<span style="font-size:11px; color:var(--green); font-weight:700;">✅ Approved</span>' : '<span style="font-size:11px; color:var(--gold); font-weight:700;">⏳ Pending</span>'}</td>
+          <td>${s.approved ? '<span style="font-size:11px; color:var(--green-text); font-weight:700;">✅ Approved</span>' : '<span style="font-size:11px; color:var(--gold-text); font-weight:700;">⏳ Pending</span>'}</td>
           <td style="display:flex; gap:5px; flex-wrap:wrap;">
             <button class="btn-sm" style="background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.3);color:var(--accent);" onclick="viewSavedGpaSheet('${s.key}')">👁️ View</button>
             ${actionCell}
@@ -3829,22 +3920,18 @@ window.addEventListener('DOMContentLoaded', function() {
     const sheetBody = document.getElementById('gpa-resultsheet-table');
     sheetBody.innerHTML = (s.subjects || []).map(sub => `
       <tr${sub.grade === 'F' ? ' style="background:rgba(248,113,113,0.06);"' : ''}>
-        <td style="font-weight:700;">${escapeHtml(sub.name)}${sub.isOptional ? ' <span style="color:var(--purple); font-size:10px;">(OPTIONAL, +' + (sub.bonus || 0).toFixed(2) + ')</span>' : ''}${sub.hasPapers ? ' <span style="color:var(--accent); font-size:10px;">(1st+2nd Paper)</span>' : ''}</td>
+        <td style="font-weight:700;">${escapeHtml(sub.name)}${sub.isOptional ? ' <span style="color:var(--purple-text); font-size:10px;">(OPTIONAL, +' + (sub.bonus || 0).toFixed(2) + ')</span>' : ''}${sub.hasPapers ? ' <span style="color:var(--accent); font-size:10px;">(1st+2nd Paper)</span>' : ''}</td>
         <td style="font-family:var(--mono);">${parseFloat(sub.marks).toFixed(2)}${sub.hasPapers ? ' / 200' : ''}<br>${marksBreakdownLine(sub)}</td>
         <td style="font-weight:700; color:${sub.grade === 'F' ? 'var(--red)' : 'var(--accent)'};">${escapeHtml(sub.grade)}</td>
-        <td style="font-family:var(--mono); color:var(--green); font-weight:700;">${parseFloat(sub.point).toFixed(2)}</td>
+        <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${parseFloat(sub.point).toFixed(2)}</td>
       </tr>
     `).join('');
     document.getElementById('gpa-resultsheet-wrap').style.display = 'block';
     document.getElementById('gpa-result-summary').scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  window.deleteSavedGpaSheet = async (key) => {
-    const s = (window._myGpaSheetsCache || {})[key];
-    if(s && s.approved) return alert('This sheet has been approved by admin and can no longer be deleted.');
-    if(!confirm('Delete this saved GPA sheet?')) return;
-    await remove(ref(db, `gpaCalculations/${currentSession.id}/${key}`));
-    loadMySavedGpaSheets();
+  window.deleteSavedGpaSheet = async () => {
+    alert('Saved GPA sheets can only be removed by the admin. Please contact the academy.');
   };
 
   // ── Download the student's own GPA calculation result as an image ──
@@ -3853,7 +3940,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if(!lastGpaCalculation) {
       return alert('Please click "Calculate GPA" first, then download.');
     }
-    if(typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+    if(!(await ensurePdfTools())) {
       return alert('Download tool failed to load. Please check your internet connection and try again.');
     }
 
@@ -4185,8 +4272,8 @@ window.addEventListener('DOMContentLoaded', function() {
         ? `<div style="position:absolute; top:10px; right:10px; width:8px; height:8px; border-radius:50%; background:var(--gold);"></div>`
         : `<div style="position:absolute; top:10px; right:10px; width:8px; height:8px; border-radius:50%; background:var(--green);"></div>`;
       const statusBadge = isFormer
-        ? `<div style="margin-top:5px; font-size:10px; font-weight:700; color:var(--gold); background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:12px; padding:2px 8px; display:inline-block;">🎓 Former</div>`
-        : `<div style="margin-top:5px; font-size:10px; font-weight:700; color:var(--green); background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); border-radius:12px; padding:2px 8px; display:inline-block;">✅ Present</div>`;
+        ? `<div style="margin-top:5px; font-size:10px; font-weight:700; color:var(--gold-text); background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:12px; padding:2px 8px; display:inline-block;">🎓 Former</div>`
+        : `<div style="margin-top:5px; font-size:10px; font-weight:700; color:var(--green-text); background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); border-radius:12px; padding:2px 8px; display:inline-block;">✅ Present</div>`;
       return `
         <div data-uid="${escapeHtml(id)}" style="background:#fff; border:1.5px solid ${isFormer ? 'rgba(245,158,11,0.2)' : 'var(--border)'}; border-radius:var(--radius); padding:20px 16px; text-align:center; cursor:pointer; transition:all 0.18s; position:relative; opacity:${isFormer ? '0.82' : '1'};" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(79,142,247,0.12)'" onmouseout="this.style.borderColor='${isFormer ? 'rgba(245,158,11,0.2)' : 'var(--border)'}';this.style.transform='';this.style.boxShadow=''">
           ${statusDot}
@@ -4194,7 +4281,7 @@ window.addEventListener('DOMContentLoaded', function() {
           <div style="font-weight:700; font-size:14px; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.name)}</div>
           <div style="font-family:var(--mono); font-size:12px; color:var(--accent); margin-bottom:6px;">#${escapeHtml(id)}</div>
           ${statusBadge}
-          ${u.level ? `<div style="margin-top:4px; font-size:10px; font-weight:700; color:var(--purple); background:rgba(167,139,250,0.1); border:1px solid rgba(167,139,250,0.2); border-radius:12px; padding:2px 8px; display:inline-block;">${escapeHtml(u.level)}</div>` : ''}
+          ${u.level ? `<div style="margin-top:4px; font-size:10px; font-weight:700; color:var(--purple-text); background:rgba(167,139,250,0.1); border:1px solid rgba(167,139,250,0.2); border-radius:12px; padding:2px 8px; display:inline-block;">${escapeHtml(u.level)}</div>` : ''}
           ${u.group ? `<div style="margin-top:4px; font-size:10px; font-weight:600; color:var(--accent); background:rgba(99,102,241,0.07); border:1px solid rgba(99,102,241,0.18); border-radius:12px; padding:2px 8px; display:inline-block;">${escapeHtml(u.group)}</div>` : ''}
         </div>
       `;
@@ -4706,13 +4793,13 @@ window.addEventListener('DOMContentLoaded', function() {
         const name = typeof f === 'object' ? f.name : f;
         const isFile = typeof f === 'object' && f.fileData;
         const downloadBtn = isFile
-          ? `<a href="${f.fileData}" download="${f.fileName||name}" class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green);">⬇️ Download</a>`
+          ? `<a href="${f.fileData}" download="${f.fileName||name}" class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green-text);">⬇️ Download</a>`
           : '';
         return `
           <div class="file-history-item" style="justify-content:space-between;">
             <span>📄 ${name}</span>
             <div style="display:flex;gap:6px;">${downloadBtn}
-              <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" onclick="deleteEntry('files/${key}', renderAdminFiles)">Delete</button>
+              <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);" onclick="deleteEntry('files/${key}', renderAdminFiles)">Delete</button>
             </div>
           </div>
         `;
@@ -4874,11 +4961,11 @@ window.addEventListener('DOMContentLoaded', function() {
           const safeDate  = (rec.date  ||'N/A').replace(/'/g,'');
           if(emailSent) {
             const sentDate = emailSent.sentAt ? emailSent.sentAt.slice(0,10) : '';
-            emailBtn = `<button class="btn-sm" style="background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.25);color:var(--green);"
+            emailBtn = `<button class="btn-sm" style="background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.25);color:var(--green-text);"
               onclick="resendPaymentEmail('${sId}','${rec.key}','${safeMonth}','${safeYear}','${safeAmt}','${safeDate}')"
               title="Email sent ${sentDate}. Click to resend.">📧 Resend</button>`;
           } else {
-            emailBtn = `<button class="btn-sm" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--gold);"
+            emailBtn = `<button class="btn-sm" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--gold-text);"
               onclick="resendPaymentEmail('${sId}','${rec.key}','${safeMonth}','${safeYear}','${safeAmt}','${safeDate}')"
               title="Send payment confirmation email">📨 Send Email</button>`;
           }
@@ -4886,19 +4973,19 @@ window.addEventListener('DOMContentLoaded', function() {
 
         return `
           <tr>
-            <td style="font-family:var(--mono); color:var(--purple); font-weight:700;">${rec.year||'—'}</td>
+            <td style="font-family:var(--mono); color:var(--purple-text); font-weight:700;">${rec.year||'—'}</td>
             <td style="font-weight:600;">${rec.month||'—'}</td>
-            <td style="font-family:var(--mono); color:var(--cyan); font-size:13px;">${rec.date || 'N/A'}</td>
-            <td style="font-family:var(--mono); color:var(--gold); font-weight:700;">${amt}</td>
+            <td style="font-family:var(--mono); color:var(--cyan-text); font-size:13px;">${rec.date || 'N/A'}</td>
+            <td style="font-family:var(--mono); color:var(--gold-text); font-weight:700;">${amt}</td>
             <td>
               <span class="badge badge-${(rec.status||'pending').toLowerCase()}">${(rec.status||'Pending').toUpperCase()}</span>
-              ${emailSent && isPaid ? `<div style="font-size:10px; color:var(--green); margin-top:3px;">✓ Email sent</div>` : ''}
+              ${emailSent && isPaid ? `<div style="font-size:10px; color:var(--green-text); margin-top:3px;">✓ Email sent</div>` : ''}
             </td>
             <td style="display:flex; gap:5px; flex-wrap:wrap;">
               <button class="btn-sm" style="background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.3);color:var(--accent);"
                 onclick="openPaymentEditModal('${sId}','${rec.key}','${rec.year||'2026'}','${rec.month||'January'}','${rec.date||''}','${rec.status||'Pending'}','${rec.amount||''}')">✏️ Edit</button>
               ${emailBtn}
-              <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);"
+              <button class="btn-sm" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);"
                 onclick="deleteEntry('payments/${sId}/${rec.key}', loadPaymentPreview)">Delete</button>
             </td>
           </tr>
@@ -4927,11 +5014,11 @@ window.addEventListener('DOMContentLoaded', function() {
       <tr>
         <td style="font-family:var(--mono); color:var(--accent); font-weight:700;">${escapeHtml(req.studentId)}</td>
         <td style="font-weight:500;">${escapeHtml(req.name)}</td>
-        <td style="font-family:var(--mono); color:var(--gold);">•••••</td>
+        <td style="font-family:var(--mono); color:var(--gold-text);">•••••</td>
         <td style="color:var(--text-muted); font-size:12px;">${escapeHtml(req.time)}</td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-sm passreq-approve-btn" style="background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.3);color:var(--green);" data-key="${escapeHtml(key)}" data-sid="${escapeHtml(req.studentId)}">✅ Approve</button>
-          <button class="btn-sm passreq-reject-btn" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red);" data-key="${escapeHtml(key)}">❌ Reject</button>
+          <button class="btn-sm passreq-approve-btn" style="background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.3);color:var(--green-text);" data-key="${escapeHtml(key)}" data-sid="${escapeHtml(req.studentId)}">✅ Approve</button>
+          <button class="btn-sm passreq-reject-btn" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);" data-key="${escapeHtml(key)}">❌ Reject</button>
         </td>
       </tr>
     `).join('');
@@ -5156,10 +5243,10 @@ window.addEventListener('DOMContentLoaded', function() {
         <tr>
           <td style="font-family:var(--mono); color:var(--accent); font-weight:700;">${sId}</td>
           <td style="font-weight:600;">${s.name}</td>
-          <td style="color:var(--green); font-weight:700;">${s.paid}</td>
-          <td style="color:var(--gold); font-weight:700;">${s.due}</td>
-          <td style="color:var(--red); font-weight:700;">${s.pending}</td>
-          <td style="font-family:var(--mono); color:var(--green); font-weight:700;">৳${s.totalPaid.toLocaleString('en-BD')}</td>
+          <td style="color:var(--green-text); font-weight:700;">${s.paid}</td>
+          <td style="color:var(--gold-text); font-weight:700;">${s.due}</td>
+          <td style="color:var(--red-text); font-weight:700;">${s.pending}</td>
+          <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">৳${s.totalPaid.toLocaleString('en-BD')}</td>
         </tr>
       `).join('');
     }
@@ -5178,7 +5265,7 @@ window.addEventListener('DOMContentLoaded', function() {
           <tr>
             <td style="font-weight:600;"><span style="margin-right:6px;">${icon}</span>${cat}</td>
             <td style="font-family:var(--mono); color:var(--text-dim);">${data.count}</td>
-            <td style="font-family:var(--mono); color:var(--red); font-weight:700;">৳${data.total.toLocaleString('en-BD')}</td>
+            <td style="font-family:var(--mono); color:var(--red-text); font-weight:700;">৳${data.total.toLocaleString('en-BD')}</td>
             <td style="font-family:var(--mono); color:var(--text-muted); font-size:13px;">${pct}%</td>
           </tr>
         `;
