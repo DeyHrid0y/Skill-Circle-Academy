@@ -358,18 +358,6 @@ window.addEventListener('DOMContentLoaded', function() {
     const buf = await crypto.subtle.digest('SHA-256', enc);
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
-  const HASH_RE = /^[a-f0-9]{64}$/i;
-
-  // Verifies an entered password against a stored value. Supports both:
-  //  - new hashed passwords (64-char hex SHA-256)
-  //  - legacy plaintext passwords still in the DB (auto-migrated on next successful login)
-  async function verifyPassword(stored, entered) {
-    if(!stored) return false;
-    if(HASH_RE.test(stored)) {
-      return (await sha256Hex(entered)) === stored;
-    }
-    return stored === entered; // legacy plaintext fallback
-  }
 
   // Escapes text before it is inserted via innerHTML, to prevent stored XSS
   // from user-supplied fields (names, requested passwords, notes, etc.)
@@ -1326,7 +1314,7 @@ window.addEventListener('DOMContentLoaded', function() {
       overallTotal += parseInt(subj.totalChapters) || 0;
       overallCompleted += subj.chapters ? Object.keys(subj.chapters).length : 0;
     });
-    const overallColor = overallCompleted >= overallTotal && overallTotal > 0 ? 'var(--green)' : 'var(--accent)';
+    const overallColor = overallCompleted >= overallTotal && overallTotal > 0 ? 'var(--green-text)' : 'var(--accent)';
     const overallCard = `
       <div class="card" style="background:linear-gradient(135deg,rgba(79,142,247,0.08),rgba(139,92,246,0.05)); border:1.5px solid rgba(79,142,247,0.2);">
         <div class="card-title" style="margin-bottom:2px;">Overall Progress (All Subjects)</div>
@@ -1338,7 +1326,7 @@ window.addEventListener('DOMContentLoaded', function() {
       const total = parseInt(subj.totalChapters) || 0;
       const chapters = subj.chapters ? Object.values(subj.chapters) : [];
       const completed = chapters.length;
-      const color = completed >= total && total > 0 ? 'var(--green)' : 'var(--accent)';
+      const color = completed >= total && total > 0 ? 'var(--green-text)' : 'var(--accent)';
       const chapterListHtml = chapters.length
         ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${chapters.map(c => `<span style="font-size:12px; background:rgba(52,211,153,0.1); color:var(--green-text); padding:4px 10px; border-radius:20px; font-weight:600;">✅ ${escapeHtml(c.name)}</span>`).join('')}</div>`
         : `<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">No chapters completed yet.</div>`;
@@ -1390,7 +1378,7 @@ window.addEventListener('DOMContentLoaded', function() {
       overallTotal += parseInt(subj.totalChapters) || 0;
       overallCompleted += subj.chapters ? Object.keys(subj.chapters).length : 0;
     });
-    const overallColor = overallCompleted >= overallTotal && overallTotal > 0 ? 'var(--green)' : 'var(--accent)';
+    const overallColor = overallCompleted >= overallTotal && overallTotal > 0 ? 'var(--green-text)' : 'var(--accent)';
     const overallCard = `
       <div class="card" style="background:linear-gradient(135deg,rgba(79,142,247,0.08),rgba(139,92,246,0.05)); border:1.5px solid rgba(79,142,247,0.2);">
         <div class="card-title" style="margin-bottom:2px;">Overall Progress (All Subjects)</div>
@@ -1402,7 +1390,7 @@ window.addEventListener('DOMContentLoaded', function() {
       const total = parseInt(subj.totalChapters) || 0;
       const chapters = subj.chapters ? Object.entries(subj.chapters) : [];
       const completed = chapters.length;
-      const color = completed >= total && total > 0 ? 'var(--green)' : 'var(--accent)';
+      const color = completed >= total && total > 0 ? 'var(--green-text)' : 'var(--accent)';
       const chapterListHtml = chapters.length
         ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin:8px 0;">${chapters.map(([cKey, c]) => `
             <span style="font-size:12px; background:rgba(52,211,153,0.1); color:var(--green-text); padding:4px 6px 4px 10px; border-radius:20px; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
@@ -1491,7 +1479,7 @@ window.addEventListener('DOMContentLoaded', function() {
   function overallGpaCard(entries, label) {
     const count = entries.length;
     const avgGpa = count ? (entries.reduce((sum, e) => sum + (parseFloat(e.gpa) || 0), 0) / count) : 0;
-    const color = avgGpa >= 4 ? 'var(--green)' : avgGpa >= 2.5 ? 'var(--gold)' : 'var(--red)';
+    const color = avgGpa >= 4 ? 'var(--green-text)' : avgGpa >= 2.5 ? 'var(--gold-text)' : 'var(--red-text)';
     return `
       <div class="card" style="background:linear-gradient(135deg,rgba(79,142,247,0.08),rgba(139,92,246,0.05)); border:1.5px solid rgba(79,142,247,0.2); text-align:center;">
         <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">${label}</div>
@@ -1643,7 +1631,7 @@ window.addEventListener('DOMContentLoaded', function() {
       const dateStr = s.savedAt ? new Date(s.savedAt).toLocaleDateString('en-BD', { day:'numeric', month:'short', year:'numeric' }) : '—';
       const subjectNames = (s.subjects || []).map(sub => escapeHtml(sub.name)).join(', ');
       const grade = s.overallGrade || gpaValueToGrade(parseFloat(s.overallGpa) || 0);
-      const gradeColor = grade === 'F' ? 'var(--red)' : 'var(--accent)';
+      const gradeColor = grade === 'F' ? 'var(--red-text)' : 'var(--accent)';
       const actionCell = s.approved
         ? `<span style="font-size:11px; font-weight:700; color:var(--green-text);">🔒 Approved</span>`
         : `<button class="btn-sm" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green-text);" onclick="approveGpaSheet('${sId}','${s.key}')">✅ Approve</button>`;
@@ -1674,7 +1662,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if(!s) return;
     const wrap = document.getElementById('admin-gpaappr-detail-wrap');
     const grade = s.overallGrade || gpaValueToGrade(parseFloat(s.overallGpa) || 0);
-    const gradeColor = grade === 'F' ? 'var(--red)' : 'var(--gold)';
+    const gradeColor = grade === 'F' ? 'var(--red-text)' : 'var(--gold-text)';
 
     // Reset action buttons + title back to read-only mode (in case we're returning from Edit)
     document.getElementById('admin-gpaappr-detail-actions').innerHTML = `
@@ -1699,7 +1687,7 @@ window.addEventListener('DOMContentLoaded', function() {
       <tr${sub.grade === 'F' ? ' style="background:rgba(248,113,113,0.06);"' : ''}>
         <td style="font-weight:700;">${escapeHtml(sub.name)}${sub.isOptional ? ' <span style="color:var(--purple-text); font-size:10px;">(OPTIONAL, +' + (sub.bonus || 0).toFixed(2) + ')</span>' : ''}${sub.hasPapers ? ' <span style="color:var(--accent); font-size:10px;">(1st+2nd Paper)</span>' : ''}</td>
         <td style="font-family:var(--mono);">${parseFloat(sub.marks).toFixed(2)}${sub.hasPapers ? ' / 200' : ''}<br>${marksBreakdownLine(sub)}</td>
-        <td style="font-weight:700; color:${sub.grade === 'F' ? 'var(--red)' : 'var(--accent)'};">${escapeHtml(sub.grade)}</td>
+        <td style="font-weight:700; color:${sub.grade === 'F' ? 'var(--red-text)' : 'var(--accent)'};">${escapeHtml(sub.grade)}</td>
         <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${parseFloat(sub.point).toFixed(2)}</td>
       </tr>
     `).join('');
@@ -2168,7 +2156,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
         const gpa = document.createElement('div');
         gpa.className = 'rank-gpa';
-        const gpaColor = r.avgGpa >= 4 ? 'var(--green)' : r.avgGpa >= 2.5 ? 'var(--gold)' : 'var(--red)';
+        const gpaColor = r.avgGpa >= 4 ? 'var(--green-text)' : r.avgGpa >= 2.5 ? 'var(--gold-text)' : 'var(--red-text)';
         gpa.innerHTML = `GPA <b style="color:${gpaColor};">${r.avgGpa.toFixed(2)}</b>`;
 
         card.appendChild(photo); card.appendChild(nameBtn); card.appendChild(gpa);
@@ -2185,10 +2173,11 @@ window.addEventListener('DOMContentLoaded', function() {
     if(!tbody) return;
     tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">⏳ Loading...</td></tr>`;
 
-    const [resultsSnap, users] = await Promise.all([
+    const [resultsSnap, profilesSnap] = await Promise.all([
       get(child(ref(db), 'testResults')),
-      fetchUsersData()
+      get(child(ref(db), 'publicProfiles'))   // names only; students are not allowed to list `users`
     ]);
+    const users = profilesSnap.exists() ? (profilesSnap.val() || {}) : {};
 
     if(!resultsSnap.exists()) {
       tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">No test results published yet.</td></tr>`;
@@ -2205,7 +2194,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const medals = ['🥇', '🥈', '🥉'];
     tbody.innerHTML = ranked.map((r, i) => {
       const rankDisplay = medals[i] || `#${i + 1}`;
-      const gpaColor = r.avgGpa >= 4 ? 'var(--green)' : r.avgGpa >= 2.5 ? 'var(--gold)' : 'var(--red)';
+      const gpaColor = r.avgGpa >= 4 ? 'var(--green-text)' : r.avgGpa >= 2.5 ? 'var(--gold-text)' : 'var(--red-text)';
       return `
         <tr class="leaderboard-row" style="cursor:pointer;" data-sid="${escapeHtml(r.studentId)}">
           <td style="font-size:16px; font-weight:800;">${rankDisplay}</td>
@@ -2669,7 +2658,7 @@ window.addEventListener('DOMContentLoaded', function() {
       const diff = Math.abs(score - avgScore);
       if(diff < smallestDiff) { smallestDiff = diff; nearestLabel = label; }
     });
-    const color = avgScore >= 4 ? 'var(--green)' : avgScore >= 3 ? 'var(--gold)' : 'var(--red)';
+    const color = avgScore >= 4 ? 'var(--green-text)' : avgScore >= 3 ? 'var(--gold-text)' : 'var(--red-text)';
 
     const counts = {};
     rated.forEach(h => { counts[h.satisfaction] = (counts[h.satisfaction] || 0) + 1; });
@@ -2789,11 +2778,11 @@ window.addEventListener('DOMContentLoaded', function() {
       const u = snap.val();
       const lvl = u.level ? ` · ${u.level}` : '';
       display.innerText = `👤 ${u.name}${lvl}`;
-      display.style.color = 'var(--green)';
+      display.style.color = 'var(--green-text)';
       if(nameInputId) document.getElementById(nameInputId).value = u.name;
     } else {
       display.innerText = id.length >= 2 ? '⚠️ Student not found' : '';
-      display.style.color = 'var(--red)';
+      display.style.color = 'var(--red-text)';
       if(nameInputId) document.getElementById(nameInputId).value = '';
     }
   };
@@ -2967,7 +2956,7 @@ window.addEventListener('DOMContentLoaded', function() {
         const lvl  = n.level || 'All';
         const subj = n.subject || 'Other';
         const grp  = n.group || 'All';
-        const levelColor = lvl === 'SSC' ? 'var(--green)' : lvl === 'HSC' ? 'var(--gold)' : lvl === 'University' ? 'var(--purple)' : 'var(--text-muted)';
+        const levelColor = lvl === 'SSC' ? 'var(--green-text)' : lvl === 'HSC' ? 'var(--gold-text)' : lvl === 'University' ? 'var(--purple-text)' : 'var(--text-muted)';
         const safeTitle = (n.title || '').replace(/'/g, "\\'");
         return `
           <tr>
@@ -3116,7 +3105,7 @@ window.addEventListener('DOMContentLoaded', function() {
         const lvl  = n.level || 'All';
         const subj = n.subject || 'Other';
         const grp  = n.group || 'All';
-        const levelColor = lvl === 'SSC' ? 'var(--green)' : lvl === 'HSC' ? 'var(--gold)' : lvl === 'University' ? 'var(--purple)' : 'var(--text-muted)';
+        const levelColor = lvl === 'SSC' ? 'var(--green-text)' : lvl === 'HSC' ? 'var(--gold-text)' : lvl === 'University' ? 'var(--purple-text)' : 'var(--text-muted)';
         const groupCell = isAdmin ? `<td style="font-size:12px; color:var(--accent); font-weight:600;">${escapeHtml(grp)}</td>` : '';
         const levelCell = isAdmin ? `<td><span style="font-size:11px; font-weight:700; padding:3px 9px; border-radius:12px; background:rgba(0,0,0,0.06); color:${levelColor};">${escapeHtml(lvl)}</span></td>` : '';
         return `
@@ -3174,7 +3163,7 @@ window.addEventListener('DOMContentLoaded', function() {
       resultDiv.style.display = 'block';
       resultDiv.style.background = ok ? 'rgba(52,211,153,0.1)' : 'rgba(248,113,113,0.1)';
       resultDiv.style.border = ok ? '1px solid rgba(52,211,153,0.3)' : '1px solid rgba(248,113,113,0.3)';
-      resultDiv.style.color = ok ? 'var(--green)' : 'var(--red)';
+      resultDiv.style.color = ok ? 'var(--green-text)' : 'var(--red-text)';
       resultDiv.innerHTML = msg;
     };
 
@@ -3821,7 +3810,7 @@ window.addEventListener('DOMContentLoaded', function() {
     document.getElementById('gpa-display').innerText = overallGpa.toFixed(2);
     const gradeEl = document.getElementById('gpa-grade-display');
     gradeEl.innerText = overallGrade;
-    gradeEl.style.color = overallGrade === 'F' ? 'var(--red)' : 'var(--gold)';
+    gradeEl.style.color = overallGrade === 'F' ? 'var(--red-text)' : 'var(--gold-text)';
     document.getElementById('gpa-result-examtype').innerText = examType ? `(${examType})` : '';
     document.getElementById('gpa-result-summary').style.display = 'block';
     document.getElementById('gpa-fail-notice').style.display = hasFailedMandatory ? 'block' : 'none';
@@ -3831,7 +3820,7 @@ window.addEventListener('DOMContentLoaded', function() {
       <tr${s.grade === 'F' ? ' style="background:rgba(248,113,113,0.06);"' : ''}>
         <td style="font-weight:700;">${escapeHtml(s.name)}${s.isOptional ? ' <span style="color:var(--purple-text); font-size:10px;">(OPTIONAL, +' + s.bonus.toFixed(2) + ')</span>' : ''}${s.hasPapers ? ' <span style="color:var(--accent); font-size:10px;">(1st+2nd Paper)</span>' : ''}</td>
         <td style="font-family:var(--mono);">${s.marks.toFixed(2)}${s.hasPapers ? ' / 200' : ''}<br>${marksBreakdownLine(s)}</td>
-        <td style="font-weight:700; color:${s.grade === 'F' ? 'var(--red)' : 'var(--accent)'};">${escapeHtml(s.grade)}${s.componentFailed ? '<br><span style="font-size:9px; color:var(--red-text); font-weight:600;">MCQ/CQ below pass mark</span>' : ''}</td>
+        <td style="font-weight:700; color:${s.grade === 'F' ? 'var(--red-text)' : 'var(--accent)'};">${escapeHtml(s.grade)}${s.componentFailed ? '<br><span style="font-size:9px; color:var(--red-text); font-weight:600;">MCQ/CQ below pass mark</span>' : ''}</td>
         <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${s.point.toFixed(2)}</td>
       </tr>
     `).join('');
@@ -3880,7 +3869,7 @@ window.addEventListener('DOMContentLoaded', function() {
     tbody.innerHTML = sheets.map(s => {
       const subjectNames = (s.subjects || []).map(sub => escapeHtml(sub.name)).join(', ');
       const grade = s.overallGrade || gpaValueToGrade(parseFloat(s.overallGpa) || 0);
-      const gradeColor = grade === 'F' ? 'var(--red)' : 'var(--accent)';
+      const gradeColor = grade === 'F' ? 'var(--red-text)' : 'var(--accent)';
       const actionCell = s.approved
         ? `<span style="font-size:11px; font-weight:700; color:var(--green-text); background:rgba(52,211,153,0.1); padding:3px 9px; border-radius:20px; white-space:nowrap;">🔒 Approved</span>`
         : `<span style="font-size:11px; font-weight:700; color:var(--text-muted); white-space:nowrap;">⏳ Awaiting admin</span>`;
@@ -3912,7 +3901,7 @@ window.addEventListener('DOMContentLoaded', function() {
     document.getElementById('gpa-display').innerText = parseFloat(s.overallGpa).toFixed(2);
     const gradeEl = document.getElementById('gpa-grade-display');
     gradeEl.innerText = lastGpaCalculation.overallGrade;
-    gradeEl.style.color = lastGpaCalculation.overallGrade === 'F' ? 'var(--red)' : 'var(--gold)';
+    gradeEl.style.color = lastGpaCalculation.overallGrade === 'F' ? 'var(--red-text)' : 'var(--gold-text)';
     document.getElementById('gpa-result-examtype').innerText = s.examType ? `(${s.examType})` : '';
     document.getElementById('gpa-result-summary').style.display = 'block';
     document.getElementById('gpa-fail-notice').style.display = s.failed ? 'block' : 'none';
@@ -3922,7 +3911,7 @@ window.addEventListener('DOMContentLoaded', function() {
       <tr${sub.grade === 'F' ? ' style="background:rgba(248,113,113,0.06);"' : ''}>
         <td style="font-weight:700;">${escapeHtml(sub.name)}${sub.isOptional ? ' <span style="color:var(--purple-text); font-size:10px;">(OPTIONAL, +' + (sub.bonus || 0).toFixed(2) + ')</span>' : ''}${sub.hasPapers ? ' <span style="color:var(--accent); font-size:10px;">(1st+2nd Paper)</span>' : ''}</td>
         <td style="font-family:var(--mono);">${parseFloat(sub.marks).toFixed(2)}${sub.hasPapers ? ' / 200' : ''}<br>${marksBreakdownLine(sub)}</td>
-        <td style="font-weight:700; color:${sub.grade === 'F' ? 'var(--red)' : 'var(--accent)'};">${escapeHtml(sub.grade)}</td>
+        <td style="font-weight:700; color:${sub.grade === 'F' ? 'var(--red-text)' : 'var(--accent)'};">${escapeHtml(sub.grade)}</td>
         <td style="font-family:var(--mono); color:var(--green-text); font-weight:700;">${parseFloat(sub.point).toFixed(2)}</td>
       </tr>
     `).join('');
@@ -4232,7 +4221,7 @@ window.addEventListener('DOMContentLoaded', function() {
       if(!btn) return;
       if(k === filter) {
         btn.style.background = k === 'present' ? 'rgba(16,185,129,0.15)' : k === 'former' ? 'rgba(245,158,11,0.15)' : 'rgba(99,102,241,0.12)';
-        btn.style.color = k === 'present' ? 'var(--green)' : k === 'former' ? 'var(--gold)' : 'var(--accent)';
+        btn.style.color = k === 'present' ? 'var(--green-text)' : k === 'former' ? 'var(--gold-text)' : 'var(--accent)';
         btn.style.borderColor = k === 'present' ? 'rgba(16,185,129,0.4)' : k === 'former' ? 'rgba(245,158,11,0.4)' : 'rgba(99,102,241,0.4)';
       } else {
         btn.style.background = 'transparent';
@@ -4339,7 +4328,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if(spStatus) {
       const isFormer = (u.status || 'Present') === 'Former';
       spStatus.innerText = isFormer ? '🎓 Former' : '✅ Present';
-      spStatus.style.color = isFormer ? 'var(--gold)' : 'var(--green)';
+      spStatus.style.color = isFormer ? 'var(--gold-text)' : 'var(--green-text)';
     }
     // Password is hashed in the DB now — never display it, even the hash.
     document.getElementById('sp-fee').innerText = u.monthlyFee ? `৳${parseFloat(u.monthlyFee).toLocaleString('en-BD')}` : 'Not Set';
@@ -4471,7 +4460,7 @@ window.addEventListener('DOMContentLoaded', function() {
       if(spStatus) {
         const isFormer = selected === 'Former';
         spStatus.innerText = isFormer ? '🎓 Former' : '✅ Present';
-        spStatus.style.color = isFormer ? 'var(--gold)' : 'var(--green)';
+        spStatus.style.color = isFormer ? 'var(--gold-text)' : 'var(--green-text)';
       }
       if(allUsersCache[userId]) allUsersCache[userId].status = selected;
       renderStudentCards(allUsersCache);
@@ -5228,7 +5217,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const net = (totalIncome + totalOtherIncome) - totalExpense - totalSaving;
     const netEl = document.getElementById('summary-net-balance');
     netEl.textContent = `${net < 0 ? '-' : ''}৳${Math.abs(net).toLocaleString('en-BD')}`;
-    netEl.style.color = net >= 0 ? 'var(--green)' : 'var(--red)';
+    netEl.style.color = net >= 0 ? 'var(--green-text)' : 'var(--red-text)';
 
     // ── Render income-by-student table ──
     const incomeTbody = document.getElementById('summary-income-table');
