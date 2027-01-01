@@ -1042,6 +1042,7 @@ window.addEventListener('DOMContentLoaded', function() {
         loginInfo = mapSnap.val() || {};
       } else {
         // Every account has a loginMap entry; no entry means no such student ID.
+        console.warn('Login failed for ID', id, '| there is no loginMap entry for this ID');
         if(rl.data && rl.key) loginRateLimitFail(rl.key, rl.data);
         return alert('Wrong ID or Password!');
       }
@@ -1070,6 +1071,7 @@ window.addEventListener('DOMContentLoaded', function() {
           catch(e2) { authErr = authErr0; }
         }
         if(!credential) {
+        console.warn('Login failed for ID', id, '| Firebase code:', authErr.code, '| tried email:', email, loginInfo.pendingEmail ? '(+ pending email)' : '');
         if(rl.data && rl.key) loginRateLimitFail(rl.key, rl.data);
         if(authErr.code === 'auth/wrong-password' || authErr.code === 'auth/invalid-credential')
           return alert('Wrong ID or Password!');
@@ -4152,8 +4154,13 @@ window.addEventListener('DOMContentLoaded', function() {
       try {
         const cu = auth.currentUser;
         if(!cu) return alert('Please log in again and retry.');
-        await cu.verifyBeforeUpdateEmail(newEmail);
         await update(ref(db), { [`/loginMap/${editingId}/pendingEmail`]: newEmail });
+        try {
+          await cu.verifyBeforeUpdateEmail(newEmail);
+        } catch(e2) {
+          try { await update(ref(db), { [`/loginMap/${editingId}/pendingEmail`]: '' }); } catch(_) {}
+          throw e2;
+        }
       } catch(e) {
         console.error('Email change failed:', e);
         if(e.code === 'auth/requires-recent-login') return alert('For security, please log out, log in again, and then change your email.');
