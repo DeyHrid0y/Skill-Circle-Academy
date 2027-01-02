@@ -2,12 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="google-site-verification" content="YMhq2mSMDL9qgfItYHZ4F7H87Y6Uv4H-ESt94cEEij8" />
 <title>Skill Circle Academy — Student & Admin Dashboard</title>
 <meta name="theme-color" content="#031a45">
 <meta name="description" content="Skill Circle Academy: SSC &amp; HSC coaching with an online student portal for routines, notes, results and payments.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-size='28' font-weight='700' text-anchor='middle' fill='white' font-family='Arial,sans-serif'%3ESC%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Skill Circle Academy">
+<meta property="og:title" content="Skill Circle Academy | SSC &amp; HSC Coaching">
+<meta property="og:description" content="Organized classes, regular tests and live progress tracking for SSC and HSC students.">
+<meta property="og:url" content="https://scacademy.vercel.app/">
+<meta property="og:image" content="https://scacademy.vercel.app/logo.jpg">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -28,7 +36,7 @@
 <!-- MOBILE TOPBAR -->
 <div class="mobile-topbar" id="mobile-topbar" style="display:none;">
   <div class="mobile-brand" onclick="showHomePage()" style="cursor:pointer;">
-    <div class="mobile-brand-icon academy-logo-icon">🎓</div>
+    <div class="mobile-brand-icon academy-logo-icon has-logo"><img src="logo-mark.webp" alt="Skill Circle Academy logo"></div>
     Skill Circle <span>Academy</span>
   </div>
   <button aria-label="Open menu" class="hamburger" id="hamburger-btn" onclick="toggleSidebar()">
@@ -43,7 +51,10 @@
 
   <header class="hp-header">
     <nav class="hp-nav hp-w" aria-label="Main">
-      <a class="hp-logo" href="#home-main" aria-label="Skill Circle Academy"><img src="logo.jpg" width="210" height="58" alt="Skill Circle Academy"></a>
+      <a class="hp-logo" href="#home-main" aria-label="Skill Circle Academy, back to top">
+        <img src="logo-mark.webp" width="200" height="150" alt="">
+        <span class="hp-brand"><strong>Skill Circle</strong><span>Academy</span></span>
+      </a>
       <div class="hp-links">
         <a href="#home-courses">Courses</a>
         <a href="#home-how">How it works</a>
@@ -186,8 +197,7 @@
 
   <footer class="hp-footer">
     <div class="hp-w">
-      <strong>Skill Circle Academy</strong>
-      <p>Learn. Practice. Achieve.</p>
+      <div class="hp-foot-logo"><img src="logo-full.jpg" width="300" height="269" alt="Skill Circle Academy. Learn, Practice, Grow." loading="lazy"></div>
       <p><a href="https://wa.me/8801729640488" target="_blank" rel="noopener">Chat on WhatsApp</a></p>
       <p class="hp-copy">© 2027 Skill Circle Academy</p>
     </div>
@@ -197,7 +207,7 @@
 <!-- LOGIN PAGE -->
 <div id="login-page" class="auth-wrapper auth-neo" style="display:none;">
   <div class="neo-card">
-    <div class="neo-avatar academy-logo-icon" onclick="showHomePage()" title="Back to home" style="cursor:pointer;">🎓</div>
+    <div class="neo-avatar academy-logo-icon has-logo" onclick="showHomePage()" title="Back to home" style="cursor:pointer;"><img src="logo-mark.webp" alt="Skill Circle Academy logo"></div>
     <div class="neo-brand">Skill Circle Academy</div>
     <h1 class="neo-title">Login</h1>
     <div class="neo-sub">Welcome back! Please sign in</div>
@@ -314,7 +324,7 @@
 <div id="portal-page">
   <aside class="sidebar">
     <div class="sidebar-brand" onclick="showHomePage()" style="cursor:pointer;">
-      <div class="sidebar-brand-icon academy-logo-icon">🎓</div>
+      <div class="sidebar-brand-icon academy-logo-icon has-logo"><img src="logo-mark.webp" alt="Skill Circle Academy logo"></div>
       <div class="sidebar-brand-name">Skill Circle <span>Academy</span></div>
     </div>
 

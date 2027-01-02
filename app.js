@@ -2012,8 +2012,10 @@ window.addEventListener('DOMContentLoaded', function() {
     try {
       const snap = await get(child(ref(db), 'config/academyLogoUrl'));
       const logoUrl = snap.exists() ? snap.val() : null;
+      if(!logoUrl) return;   // no custom logo: keep the bundled real logo that is already in the page
       document.querySelectorAll('.academy-logo-icon').forEach(el => {
-        el.innerHTML = logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="Skill Circle Academy logo">` : '🎓';
+        el.classList.add('has-logo');
+        el.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Skill Circle Academy logo">`;
       });
     } catch(e) { console.warn('applyAcademyLogo failed:', e); }
   };
