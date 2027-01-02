@@ -646,10 +646,10 @@ window.addEventListener('DOMContentLoaded', function() {
     } catch(e) { console.warn('adminBackfillSecurity failed:', e); }
   };
 
-  // Admin only, runs once: deletes every stored password hash (users.pass) and plain-text password
-  // request (passRequests.requestedPass). Firebase Authentication is the only place passwords live.
+  // Admin only, runs once: deletes every stored password hash (users.pass) and the old password-request
+  // documents (they held plain-text passwords). Firebase Authentication is the only place passwords live.
   window.adminRemovePasswordHashes = async () => {
-    if(localStorage.getItem('scPassHashesRemoved') === '1') return;
+    if(localStorage.getItem('scPassHashesRemoved2') === '1') return;
     try {
       const FV = firebase.firestore.FieldValue;
       let n = 0;
@@ -658,11 +658,9 @@ window.addEventListener('DOMContentLoaded', function() {
         if('pass' in d.data()) { await d.ref.update({ pass: FV.delete() }); n++; }
       }
       const reqs = await _db.collection('passRequests').get();
-      for(const d of reqs.docs) {
-        if('requestedPass' in d.data()) await d.ref.update({ requestedPass: FV.delete() });
-      }
+      for(const d of reqs.docs) await d.ref.delete();
       invalidateUsersCache();
-      localStorage.setItem('scPassHashesRemoved', '1');
+      localStorage.setItem('scPassHashesRemoved2', '1');
       console.log(`Password hashes removed from ${n} profile(s).`);
     } catch(e) { console.warn('adminRemovePasswordHashes failed:', e); }
   };
@@ -800,7 +798,20 @@ window.addEventListener('DOMContentLoaded', function() {
     const put = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
     put('home-ins-name', d.name); put('home-ins-role', d.role);
     put('home-ins-academy', d.academy); put('home-ins-subjects', d.subjects);
-    paintInstructorPhoto(document.getElementById('home-ins-photo'), d.photoUrl, d.name);
+    const heroBox = document.getElementById('home-ins-photo');
+    if(heroBox && heroBox.dataset.default) {
+      // Homepage hero: keep the bundled photo unless the admin has set a link that actually loads.
+      const url = d.photoUrl ? getGoogleDriveImageUrl(d.photoUrl) : null;
+      const cur = heroBox.querySelector('img');
+      if(url && cur) {
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => { cur.src = img.src; cur.alt = `${d.name}, ${d.role}`; };
+        img.src = url.replace('sz=w400', 'sz=w600');
+      }
+    } else {
+      paintInstructorPhoto(heroBox, d.photoUrl, d.name);
+    }
   };
 
   window.loadInstructorSettings = async () => {
@@ -1167,7 +1178,6 @@ window.addEventListener('DOMContentLoaded', function() {
     if(tabId === 'testresults') loadStudentTestResults();
     if(tabId === 'leaderboard') loadLeaderboard();
     if(tabId === 'admin-users') renderUserTable();
-    if(tabId === 'admin-passrequests') loadPassRequests();
     if(tabId === 'admin-secretkey') loadSecretKey();
     if(tabId === 'admin-summary') { loadFinancialSummary(); }
     if(tabId === 'admin-testresults') { loadSignatureUrlSetting(); }
@@ -4993,56 +5003,6 @@ window.addEventListener('DOMContentLoaded', function() {
   };
 
   // ── Class Dates Preview ──
-  // ── Password Requests ──
-  async function loadPassRequests() {
-    const tbody = document.getElementById('passreq-table-body');
-    const snapshot = await get(child(ref(db), 'passRequests'));
-    if(!snapshot.exists()) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">No password reset requests.</td></tr>`;
-      return;
-    }
-    const requests = snapshot.val();
-    // NOTE: requestedPass/name/studentId can contain attacker-supplied text from the
-    // unauthenticated "Forgot Password" form, so everything here is HTML-escaped and
-    // action buttons use data-attributes (never inline string concatenation) to avoid
-    // both stored XSS and onclick-string injection.
-    tbody.innerHTML = Object.entries(requests).map(([key, req]) => `
-      <tr>
-        <td style="font-family:var(--mono); color:var(--accent); font-weight:700;">${escapeHtml(req.studentId)}</td>
-        <td style="font-weight:500;">${escapeHtml(req.name)}</td>
-        <td style="font-family:var(--mono); color:var(--gold-text);">•••••</td>
-        <td style="color:var(--text-muted); font-size:12px;">${escapeHtml(req.time)}</td>
-        <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-sm passreq-approve-btn" style="background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.3);color:var(--green-text);" data-key="${escapeHtml(key)}" data-sid="${escapeHtml(req.studentId)}">✅ Approve</button>
-          <button class="btn-sm passreq-reject-btn" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);color:var(--red-text);" data-key="${escapeHtml(key)}">❌ Reject</button>
-        </td>
-      </tr>
-    `).join('');
-
-    tbody.querySelectorAll('.passreq-approve-btn').forEach(btn => {
-      btn.addEventListener('click', () => approvePassRequest(btn.dataset.key, btn.dataset.sid, btn.dataset.newpass));
-    });
-    tbody.querySelectorAll('.passreq-reject-btn').forEach(btn => {
-      btn.addEventListener('click', () => deleteEntry(`passRequests/${btn.dataset.key}`, loadPassRequests));
-    });
-  }
-  window.loadPassRequests = loadPassRequests;
-
-  window.approvePassRequest = async (reqKey, studentId) => {
-    if(!confirm(`Send a password reset email to Student ID ${studentId}?`)) return;
-    let email = null;
-    try {
-      const mapSnap = await get(child(ref(db), `loginMap/${studentId}`));
-      if(mapSnap.exists()) email = (mapSnap.val() || {}).email || null;
-    } catch(_) {}
-    if(!email) return alert('No login email found for this student.');
-    try { await auth.sendPasswordResetEmail(email); }
-    catch(e) { return alert(`❌ Couldn't send the reset email: ${e.message}`); }
-    await remove(ref(db, `passRequests/${reqKey}`));
-    alert(`✅ Reset email sent for Student ID: ${studentId}`);
-    loadPassRequests();
-  };
-
   window.handleLogout = async () => {
     localStorage.removeItem('skillCircleSession');
     localStorage.removeItem('skillCircleLastTab');
